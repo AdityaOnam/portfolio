@@ -11,3 +11,7 @@ node_modules/
 __pycache__/
 *.log
 .env
+
+# local screenshots from design checks
+.shots/
+.taste-skill/

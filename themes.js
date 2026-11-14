@@ -1,72 +1,49 @@
-// Families: Azure (light) + Midnight blue (dark), 4 sub-variants each; plus Monochrome (black and white), 2 pairs.
-// Each light theme names its dark twin in `pair`, so the nav's sun/moon toggle swaps mode and keeps the same character.
-//   g      accent gradient (surname, highlight word, packets, details)
-//   acc    solid accent for small text, readable on bg
-//   hlTx   text colour on the gradient highlight box
-//   glow   strength of the background blooms (0..1)
+// v2 palettes: one flat accent each, no gradients, none of the usual "AI" blue/violet/cyan.
+// Each dark theme has a light twin (pair); the nav's sun/moon swaps between them.
+//   acc   the single accent (surname, highlighted word, focus ring, links, live marks)
+//   acc2  the accent as text on the theme's own background (meets 4.5:1)
+//   hlTx  text on an accent-filled box
 window.THEMES = [
-  // ---------- AZURE (light) / MIDNIGHT (dark) ----------
-  { id: "A1", pair: "M1", family: "blue", name: "Azure", mode: "light", note: "the original",
-    g: ["#1d4ed8", "#0ea5e9"], acc: "#1d4ed8", hlTx: "#ffffff",
-    bg: "#f6f9ff", glow1: "#dbeafe", glow2: "#cffafe", glow: 1 },
-  { id: "A2", pair: "M2", family: "blue", name: "Azure mist", mode: "light", note: "softer, cleaner white",
-    g: ["#2563eb", "#38bdf8"], acc: "#2563eb", hlTx: "#ffffff",
-    bg: "#f9fbfd", glow1: "#e3edfc", glow2: "#e4f6fd", glow: .7 },
-  { id: "A3", pair: "M3", family: "blue", name: "Azure deep", mode: "light", note: "darker blue, more formal",
-    g: ["#1e3a8a", "#1d4ed8", "#0284c7"], acc: "#1e40af", hlTx: "#ffffff",
-    bg: "#f5f8fc", glow1: "#dbe6f8", glow2: "#dcefff", glow: .85 },
-  { id: "A4", pair: "M4", family: "blue", name: "Azure paper", mode: "light", note: "neutral paper, almost no glow",
-    g: ["#1d4ed8", "#0891b2"], acc: "#1d4ed8", hlTx: "#ffffff",
-    bg: "#fafaf9", glow1: "#e8eef9", glow2: "#e6f3f6", glow: .45 },
+  // ---------- STUDIO ORANGE (default) ----------
+  // Studio orange: the orange gradient sampled from the NJACK logo (#f3812d orange -> #ef4936 red-orange),
+  // used the way v1 used its gradient. Solid uses take #f05436, the logo's most common pixel.
+  { id: "O1", pair: "O1L", name: "Studio orange", mode: "dark", note: "near-black, warm white, NJACK logo gradient",
+    g: ["#f3812d", "#ef4936"], acc: "#f05436", acc2: "#f26a3c", hlTx: "#ffffff", bg: "#0a0a0a", ink: "#f1f0ec", mu: "#a3a29d", mu2: "#6e6d68", tint: "241,240,236" },
+  { id: "O1L", pair: "O1", name: "Studio orange cream", mode: "light", note: "cream, ink black, NJACK logo gradient",
+    g: ["#f3812d", "#ef4936"], acc: "#f05436", acc2: "#b8401f", hlTx: "#ffffff", bg: "#edebe6", ink: "#121211", mu: "#5d5c57", mu2: "#8d8c88", tint: "18,18,17" },
 
-  // ---------- MIDNIGHT BLUE (dark) ----------
-  { id: "M1", pair: "A1", family: "blue", name: "Midnight blue", mode: "dark", note: "the original",
-    g: ["#3b82f6", "#22d3ee"], acc: "#60a5fa", hlTx: "#020617",
-    bg: "#050b1a", glow1: "#1e3a8a", glow2: "#155e75", glow: 1 },
-  { id: "M2", pair: "A2", family: "blue", name: "Midnight ink", mode: "dark", note: "near-black, restrained",
-    g: ["#3b82f6", "#22d3ee"], acc: "#60a5fa", hlTx: "#020617",
-    bg: "#07090e", glow1: "#172554", glow2: "#0c3a4a", glow: .6 },
-  { id: "M3", pair: "A3", family: "blue", name: "Midnight navy", mode: "dark", note: "richer navy, deeper blue",
-    g: ["#2563eb", "#3b82f6", "#38bdf8"], acc: "#7aa7ff", hlTx: "#ffffff",
-    bg: "#061127", glow1: "#1e3a8a", glow2: "#1e40af", glow: .9 },
-  { id: "M4", pair: "A4", family: "blue", name: "Midnight cyan", mode: "dark", note: "leans cyan, cooler",
-    g: ["#0ea5e9", "#67e8f9"], acc: "#67e8f9", hlTx: "#03141c",
-    bg: "#04101a", glow1: "#0c4a6e", glow2: "#155e75", glow: .8 },
-  // ---------- MONOCHROME ----------
-  { id: "W1", pair: "K1", family: "mono", name: "Paper white", mode: "light", note: "pure white, black ink",
-    g: ["#000000", "#3f3f46"], acc: "#18181b", hlTx: "#ffffff",
-    bg: "#ffffff", glow1: "#f4f4f5", glow2: "#f4f4f5", glow: .5 },
-  { id: "W2", pair: "K2", family: "mono", name: "Soft white", mode: "light", note: "off-white, grey gradient",
-    g: ["#18181b", "#71717a"], acc: "#3f3f46", hlTx: "#ffffff",
-    bg: "#f7f7f5", glow1: "#ececea", glow2: "#ececea", glow: .6 },
-  { id: "K1", pair: "W1", family: "mono", name: "Pure black", mode: "dark", note: "true black, white ink",
-    g: ["#ffffff", "#d4d4d8"], acc: "#e4e4e7", hlTx: "#000000",
-    bg: "#000000", glow1: "#18181b", glow2: "#18181b", glow: .7 },
-  { id: "K2", pair: "W2", family: "mono", name: "Graphite", mode: "dark", note: "soft black, silver gradient",
-    g: ["#fafafa", "#a1a1aa"], acc: "#d4d4d8", hlTx: "#0a0a0a",
-    bg: "#0b0b0c", glow1: "#1c1c1f", glow2: "#202024", glow: .8 },
+  // ---------- DARK ----------
+  { id: "P1", pair: "P1L", name: "Phosphor", mode: "dark", note: "terminal amber on warm black",
+    acc: "#ffb000", acc2: "#ffc23d", hlTx: "#1a1200", bg: "#0c0b09", ink: "#efe9dd", mu: "#b3aa99", mu2: "#7d7566", tint: "255,214,140" },
+  { id: "S1", pair: "S1L", name: "Signal", mode: "dark", note: "international orange on graphite",
+    acc: "#ff5f1f", acc2: "#ff7a45", hlTx: "#1a0700", bg: "#0e0f11", ink: "#eceef1", mu: "#a7acb4", mu2: "#727780", tint: "255,180,150" },
+  { id: "G1", pair: "G1L", name: "Moss", mode: "dark", note: "sage on deep forest",
+    acc: "#a6c48a", acc2: "#b6d29c", hlTx: "#101a0b", bg: "#0b0e0c", ink: "#e9ede6", mu: "#a4ad9f", mu2: "#6f786b", tint: "200,225,190" },
+
+  // ---------- LIGHT ----------
+  { id: "P1L", pair: "P1", name: "Phosphor paper", mode: "light", note: "burnt amber on warm paper",
+    acc: "#c2570c", acc2: "#a3470a", hlTx: "#ffffff", bg: "#f5f1e9", ink: "#1c1a16", mu: "#5e574c", mu2: "#8a8274", tint: "120,80,20" },
+  { id: "S1L", pair: "S1", name: "Signal paper", mode: "light", note: "orange on cool white",
+    acc: "#e5470b", acc2: "#b93a09", hlTx: "#ffffff", bg: "#f7f7f5", ink: "#16181b", mu: "#565b63", mu2: "#878c94", tint: "40,40,50" },
+  { id: "G1L", pair: "G1", name: "Moss paper", mode: "light", note: "forest green on linen",
+    acc: "#3f6b3a", acc2: "#335a2f", hlTx: "#ffffff", bg: "#f3f4ef", ink: "#161a15", mu: "#545b51", mu2: "#858c81", tint: "40,70,40" },
 ];
 
-window.applyTheme = function (t, root) {
-  const s = (root || document.documentElement).style;
-  const L = t.mode === "light";
-  document.documentElement.dataset.mode = t.mode;
+window.applyTheme = function (t) {
+  const s = document.documentElement.style, L = t.mode === "light";
   const set = (k, v) => s.setProperty("--" + k, v);
-  set("grad", `linear-gradient(90deg, ${t.g.join(", ")})`);
-  set("grad-v", `linear-gradient(180deg, ${t.g.join(", ")})`);
-  set("g1", t.g[0]); set("g2", t.g[t.g.length - 1]); set("acc", t.acc); set("hl-tx", t.hlTx);
-  set("bg", t.bg);
-  set("glow1", t.glow1); set("glow2", t.glow2);
-  set("glow-o", String(L ? t.glow : t.glow * .75));
-  set("ink", L ? "#0b1220" : "#e7ecf5");
-  set("ink-2", L ? "#1e293b" : "#c7d0de");
-  set("mu", L ? "#5b6678" : "#8b95a7");
-  set("mu-2", L ? "#8a94a6" : "#5d6779");
-  set("nav", L ? "rgba(248,250,252,.78)" : "rgba(5,8,18,.66)");
-  set("line", L ? "rgba(15,23,42,.09)" : "rgba(255,255,255,.07)");
-  set("line-2", L ? "rgba(15,23,42,.16)" : "rgba(255,255,255,.13)");
-  set("card", L ? "rgba(255,255,255,.72)" : "rgba(255,255,255,.025)");
-  set("card-2", L ? "rgba(255,255,255,.92)" : "rgba(255,255,255,.05)");
-  set("grid", L ? "rgba(15,23,42,.045)" : "rgba(255,255,255,.035)");
-  set("net-a", L ? ".20" : ".28");
+  document.documentElement.dataset.mode = t.mode;
+  s.colorScheme = t.mode;
+  const stops = t.g || [t.acc, t.acc];
+  set("grad", `linear-gradient(90deg, ${stops.join(", ")})`); set("grad-v", `linear-gradient(180deg, ${stops.join(", ")})`);
+  set("g1", t.acc); set("g2", stops[stops.length - 1]); set("acc", t.acc2); set("hl-tx", t.hlTx);
+  set("bg", t.bg); set("ink", t.ink); set("ink-2", t.ink); set("mu", t.mu); set("mu-2", t.mu2);
+  set("glow1", `rgba(${t.tint},${L ? .10 : .07})`); set("glow2", `rgba(${t.tint},${L ? .06 : .04})`); set("glow-o", "1");
+  set("nav", L ? `color-mix(in srgb, ${t.bg} 82%, transparent)` : `color-mix(in srgb, ${t.bg} 72%, transparent)`);
+  set("line", L ? "rgba(20,18,15,.10)" : "rgba(255,255,255,.08)");
+  set("line-2", L ? "rgba(20,18,15,.18)" : "rgba(255,255,255,.14)");
+  set("card", L ? "rgba(255,255,255,.65)" : "rgba(255,255,255,.025)");
+  set("card-2", L ? "rgba(255,255,255,.85)" : "rgba(255,255,255,.04)");
+  set("grid", L ? "rgba(20,18,15,.05)" : "rgba(255,255,255,.035)");
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = t.bg;
 };

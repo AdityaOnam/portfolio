@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- v3: studio-style layout (dark/cream panels, one red dot accent, oversized light grotesk) studied from a
+     reference page; all copy, content, canvas and components are Aditya's own. -->
+<title>Aditya Onam: software, agentic AI and ML research at IIT Patna</title>
+<meta name="description" content="Aditya Onam, B.Tech Mathematics and Computing at IIT Patna. Agentic AI tools, backends, retrieval at scale, systems and physics-informed ML research.">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aditya Onam">
+<meta property="og:description" content="Software, agentic AI and ML research. B.Tech Mathematics and Computing, IIT Patna.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --ink:#f1f0ec; --mu:#9a9994; --dim:#55554f; --line:rgba(241,240,236,.1); --line2:rgba(241,240,236,.18);
+    --cream:#edebe6; --c-ink:#121211; --c-mu:#5d5c57; --c-line:rgba(18,18,17,.12);
+    --acc:#ef3b2d;
+    --font:"Host Grotesk","Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+    --gut:clamp(20px,3.4vw,56px); --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;color-scheme:dark}
+  body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+  a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .wrap{width:100%;max-width:1440px;margin:0 auto;padding:0 var(--gut)}
+  .dot{color:var(--acc)}
+  .label{display:inline-flex;align-items:center;gap:10px;font:500 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+  .label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+  .h-xl{font-weight:300;font-size:clamp(48px,7.4vw,124px);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
+  .h-l{font-weight:300;font-size:clamp(36px,4.6vw,76px);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+  .skip{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 14px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+  .skip:focus{top:10px}
+  section[id]{scroll-margin-top:70px}
+
+  /* buttons: pill + round arrow */
+  .btn{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 6px 0 20px;border-radius:999px;font-weight:500;font-size:15px;text-decoration:none;transition:transform .2s var(--ease),background .2s}
+  .btn .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:transform .25s var(--ease)}
+  .btn:hover .ic{transform:rotate(45deg)}
+  .btn:active{transform:scale(.98)}
+  .btn--light{background:var(--ink);color:var(--bg)} .btn--light .ic{background:var(--acc);color:#fff}
+  .btn--ghost{border:1px solid var(--line2);color:var(--ink)} .btn--ghost .ic{background:var(--ink);color:var(--bg)}
+  .btn--dark{background:var(--c-ink);color:var(--cream)} .btn--dark .ic{background:var(--acc);color:#fff}
+  .btn svg{width:14px;height:14px}
+
+  /* nav */
+  .nav{position:fixed;inset:0 0 auto;z-index:50;height:68px;display:flex;align-items:center;transition:background .3s,color .3s,border-color .3s;border-bottom:1px solid transparent}
+  .nav.solid{background:rgba(10,10,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+  .nav.light{color:var(--c-ink)} .nav.light.solid{background:rgba(237,235,230,.78);border-color:var(--c-line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:600;font-size:18px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:8px}
+  .logo i{font-style:normal}
+  .nav__links{display:flex;gap:30px;font-size:14.5px}
+  .nav__links a{text-decoration:none;opacity:.78;transition:opacity .2s}
+  .nav__links a:hover{opacity:1}
+  .nav .btn{height:40px;font-size:14px;padding-left:16px} .nav .btn .ic{width:30px;height:30px}
+  .nav.light .btn--light{background:var(--c-ink);color:var(--cream)}
+
+  /* hero */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  #wave{position:absolute;inset:0;width:100%;height:100%}
+  .hero__inner{position:relative;z-index:2;text-align:center;padding:120px var(--gut) 160px}
+  .hero h1{margin:22px 0 22px}
+  .hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+  .hero h1 .w>span{display:inline-block}
+  .hero__lead{max-width:560px;margin:0 auto;color:var(--mu);font-size:17px;text-wrap:pretty}
+  .hero__lead b{color:var(--ink);font-weight:500}
+  .hero__actions{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .hero__foot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding-bottom:28px}
+  .hero__foot .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+  .stats{display:flex;gap:clamp(24px,4vw,64px)}
+  .stat{text-decoration:none}
+  .stat small{display:block;font:500 10.5px var(--mono);letter-spacing:.14em;color:var(--mu);margin-bottom:6px}
+  .stat b{font-weight:300;font-size:clamp(30px,3.2vw,48px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .stat b sup{color:var(--acc);font-size:.5em;vertical-align:.7em;margin-left:2px}
+  a.stat:hover small{color:var(--ink)}
+  .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:8px;font:500 10.5px var(--mono);letter-spacing:.2em;color:var(--mu)}
+  .scroll-cue i{width:1px;height:34px;background:linear-gradient(var(--ink),transparent);animation:cue 1.8s var(--ease) infinite}
+  @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .hero__note{text-align:right;font-size:13.5px;color:var(--mu);line-height:1.5}
+  .hero__note b{color:var(--ink);font-weight:500}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:6px;vertical-align:1px}
+
+  /* tracks: numbered rows */
+  .tracks{padding:clamp(96px,12vw,170px) 0 clamp(80px,9vw,130px)}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin:18px 0 56px}
+  .sec-head p{max-width:330px;color:var(--mu);font-size:15px}
+  .row{display:grid;grid-template-columns:70px minmax(0,1.1fr) minmax(0,1.6fr) 40px;gap:24px;align-items:center;padding:30px 0;border-top:1px solid var(--line);text-decoration:none;transition:padding .35s var(--ease)}
+  .row:last-child{border-bottom:1px solid var(--line)}
+  .row .n{font:500 12px var(--mono);color:var(--dim)}
+  .row h3{font-weight:300;font-size:clamp(26px,2.7vw,40px);letter-spacing:-.03em;line-height:1.05}
+  .row h3 small{display:block;margin-top:6px;font:500 10.5px var(--mono);letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{font-size:12.5px;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;color:var(--mu)}
+  .row .go{justify-self:end;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;transition:background .25s,transform .25s var(--ease),border-color .25s}
+  .row:hover{padding-left:12px}
+  .row:hover .go{background:var(--acc);border-color:var(--acc);transform:rotate(45deg)}
+  .row:hover .n{color:var(--acc)}
+
+  /* cream work panel */
+  .panel-cream{background:var(--cream);color:var(--c-ink);border-radius:28px 28px 0 0;padding:clamp(90px,10vw,150px) 0}
+  .panel-cream .label{color:var(--c-mu)}
+  .panel-cream .sec-head p{color:var(--c-mu)}
+  .work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 40px}
+  .proj{text-decoration:none;display:block}
+  .proj:nth-child(even){margin-top:110px}
+  .shot{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;display:grid;place-items:center;padding:7%}
+  .shot>*{transition:transform .6s var(--ease)}
+  .proj:hover .shot>*{transform:scale(1.025)}
+  .proj .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:16px}
+  .proj h3{font-weight:400;font-size:21px;letter-spacing:-.02em}
+  .proj p{font-size:13.5px;color:var(--c-mu);margin-top:3px}
+  .proj .yr{font:500 11px var(--mono);color:var(--c-mu);white-space:nowrap}
+  /* stand-in UIs, drawn with HTML so nothing is a fake screenshot */
+  .s-term{background:#151513}
+  .term{width:100%;border-radius:10px;background:#0c0c0b;border:1px solid #262624;font:400 12.5px/1.75 var(--mono);color:#cfcdc6;padding:14px 16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+  .term .t{display:flex;gap:6px;margin-bottom:10px}.term .t i{width:9px;height:9px;border-radius:50%;background:#33332f}
+  .term .p{color:var(--acc)} .term .ok{color:#7ec27a} .term .w{color:#e0b44c} .term .m{color:#77756e}
+  .s-num{background:#1b1b19;color:var(--ink)}
+  .bignum{width:100%}
+  .bignum .k{font:500 11px var(--mono);letter-spacing:.12em;color:#8d8c86}
+  .bignum .v{font-weight:300;font-size:clamp(34px,4.2vw,64px);letter-spacing:-.04em;line-height:1.05;margin:4px 0 18px}
+  .bignum .v em{font-style:normal;color:var(--acc)}
+  .bar{height:6px;border-radius:3px;background:#2a2a27;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+  .s-red{background:var(--acc);color:#fff}
+  .queue{width:100%;background:#fff;color:var(--c-ink);border-radius:12px;padding:16px;font-size:13px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+  .queue .hd{display:flex;justify-content:space-between;font:500 10.5px var(--mono);letter-spacing:.1em;color:var(--c-mu);margin-bottom:10px}
+  .queue .sim{background:#121211;color:#fff;border-radius:4px;padding:2px 6px}
+  .q{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--c-line)}
+  .q b{font:500 11px var(--mono);text-align:center;border-radius:6px;padding:4px 0}
+  .q .p1{background:#ef3b2d;color:#fff}.q .p2{background:#f3b33d}.q .p3{background:#e3e1db}
+  .q .up{font:500 11px var(--mono);color:#1f8a4c}
+  .s-light{background:#dedcd5}
+  .rank{width:100%;background:#fff;border-radius:12px;padding:18px;color:var(--c-ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+  .rank .st{display:flex;justify-content:space-between;font:500 10.5px var(--mono);color:var(--c-mu);letter-spacing:.08em;margin:10px 0 4px}
+  .rank .bars i{display:block;height:10px;border-radius:5px;background:#d5d2ca;margin:5px 0}
+  .rank .bars i.on{background:var(--c-ink)}
+  .rank .bars i.top{background:var(--acc)}
+  .work-more{display:flex;justify-content:center;margin-top:80px}
+
+  /* capability list */
+  .stack{padding:clamp(90px,10vw,150px) 0}
+  .caps{font-weight:300;font-size:clamp(28px,3.4vw,54px);line-height:1.22;letter-spacing:-.035em;margin-top:40px;text-wrap:pretty}
+  .caps span{white-space:nowrap}
+  .caps span::after{content:" \2022 ";color:var(--acc);font-size:.6em;vertical-align:.18em;margin:0 .15em}
+  .caps span:last-child::after{content:""}
+
+  /* red band */
+  .band{background:var(--acc);color:#fff;padding:clamp(90px,10vw,150px) 0;position:relative;overflow:hidden}
+  .band .label{color:rgba(255,255,255,.85)} .band .label::before{background:#fff}
+  .band h2{margin:20px 0 26px}
+  .band p{max-width:520px;font-size:17px;color:rgba(255,255,255,.88)}
+  .band .ghost{position:absolute;right:-2vw;bottom:-6vw;font-weight:600;font-size:34vw;line-height:1;letter-spacing:-.06em;color:rgba(255,255,255,.08);pointer-events:none;user-select:none}
+
+  /* recognition rows */
+  .recog{padding:clamp(90px,10vw,150px) 0}
+  .rec{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 150px;gap:24px;align-items:baseline;padding:24px 0;border-top:1px solid var(--line)}
+  .rec:last-child{border-bottom:1px solid var(--line)}
+  .rec h3{font-weight:300;font-size:clamp(22px,2.1vw,32px);letter-spacing:-.025em}
+  .rec p{color:var(--mu);font-size:14.5px}
+  .rec .tier{justify-self:end;font:500 11px var(--mono);letter-spacing:.1em;color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;text-transform:uppercase;white-space:nowrap}
+  .rec .tier.hot{background:var(--acc);border-color:var(--acc)}
+
+  /* live strip */
+  .live{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:44px 0}
+  .live .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+  .lv small{display:block;font:500 10.5px var(--mono);letter-spacing:.14em;color:var(--mu);margin-bottom:8px}
+  .lv b{font-weight:300;font-size:clamp(28px,2.6vw,40px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .lv p{font-size:13px;color:var(--mu);margin-top:4px}
+  .lv p b{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:0}
+
+  /* closing + wordmark */
+  .close{padding:clamp(100px,12vw,180px) 0 40px}
+  .close .top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+  .close .mail{font-size:clamp(18px,1.6vw,24px);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:4px}
+  .close .mail:hover{border-color:var(--acc)}
+  .word{font-weight:500;font-size:clamp(90px,23vw,380px);line-height:.85;letter-spacing:-.07em;margin-top:clamp(60px,8vw,110px);white-space:nowrap}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px 0 34px;font-size:13px;color:var(--mu);border-top:1px solid var(--line);margin-top:30px}
+  .foot nav{display:flex;gap:22px} .foot a{text-decoration:none} .foot a:hover{color:var(--ink)}
+
+  /* reveal */
+  .js [data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .js [data-reveal].in{opacity:1;transform:none}
+  .js .hero h1 .w>span{transform:translateY(105%);transition:transform 1.05s var(--ease)}
+  .js .hero.go h1 .w>span{transform:none}
+  .js .fade{opacity:0;transition:opacity 1s var(--ease)}
+  .js .hero.go .fade{opacity:1}
+  @media (prefers-reduced-motion:reduce){html:not(.force-motion) .scroll-cue i{animation:none}}
+
+  @media (max-width:900px){
+    .nav__links{display:none}
+    .row{grid-template-columns:40px minmax(0,1fr) 38px}.row .tags{grid-column:2/3}
+    .work{grid-template-columns:1fr}.proj:nth-child(even){margin-top:0}
+    .sec-head{flex-direction:column;align-items:flex-start}
+    .live .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rec{grid-template-columns:1fr}.rec .tier{justify-self:start}
+    .hero__foot .wrap{flex-direction:column;align-items:center;text-align:center}.hero__note{text-align:center}.scroll-cue{display:none}
+    .hero__inner{padding-bottom:260px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" translate="no"><i>Aditya Onam</i><span class="dot" aria-hidden="true">&#9679;</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#tracks">Tracks</a><a href="#work">Work</a><a href="#recognition">Recognition</a><a href="#live">Live</a>
+    </nav>
+    <a class="btn btn--light" href="mailto:adityaonam23@gmail.com">Let&rsquo;s talk <span class="ic"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" id="hero" data-nav="dark">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="hero__inner">
+      <span class="label fade">B.Tech Mathematics &amp; Computing &middot; IIT Patna</span>
+      <h1 class="h-xl"><span class="w"><span style="transition-delay:.15s">Model.</span></span> <span class="w"><span style="transition-delay:.27s">Build.</span></span> <span class="w"><span style="transition-delay:.39s">Ship<span class="dot">.</span></span></span></h1>
+      <p class="hero__lead fade" style="transition-delay:.6s">Software, agentic AI and physics-informed ML. I build <b>systems that refuse to guess</b> and models that hold up when the data is noisy.</p>
+      <div class="hero__actions fade" style="transition-delay:.75s">
+        <a class="btn btn--light" href="#work">See the work <span class="ic"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+        <a class="btn btn--ghost" href="https://github.com/AdityaOnam" rel="noopener">GitHub <span class="ic"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+      </div>
+    </div>
+    <div class="hero__foot fade" style="transition-delay:1s">
+      <div class="wrap">
+        <div class="stats">
+          <a class="stat" href="https://github.com/AdityaOnam?tab=repositories" rel="noopener"><small>PROJECTS</small><b data-count="7">7</b></a>
+          <a class="stat" href="https://github.com/AdityaOnam/ledgerlens/tree/main/tests" rel="noopener"><small>TESTS WRITTEN</small><b data-count="550">550</b><b><sup>+</sup></b></a>
+          <a class="stat" href="https://codeforces.com/profile/adityaonam" rel="noopener"><small>PROBLEMS SOLVED</small><b data-count="800">800</b><b><sup>+</sup></b></a>
+        </div>
+        <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
+        <div class="hero__note"><span class="live-dot"></span>Building <b>Ledgerlens</b><br><span id="lastpush">a SaaS-spend auditor</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACKS -->
+  <section class="tracks" id="tracks" data-nav="dark">
+    <div class="wrap">
+      <span class="label" data-reveal>What I build</span>
+      <div class="sec-head">
+        <h2 class="h-l" data-reveal>Five tracks<span class="dot">.</span></h2>
+        <p data-reveal>Most projects pair a model with the code around it: one part reads the data, another decides, and tests keep both correct.</p>
+      </div>
+      <a class="row" href="https://github.com/AdityaOnam/ledgerlens" rel="noopener" data-reveal><span class="n">01</span><h3>Agentic AI<small>Ledgerlens &middot; MediPilot &middot; Brand Audit</small></h3><div class="tags"><span>Claude API</span><span>Grounded extraction</span><span>Escalate-only autonomy</span><span>Agent skills</span></div><span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+      <a class="row" href="https://github.com/AdityaOnam/resume_ranking_system" rel="noopener" data-reveal><span class="n">02</span><h3>Backend and cloud<small>Resume Ranker &middot; MediPilot API</small></h3><div class="tags"><span>FastAPI</span><span>PostgreSQL</span><span>Supabase</span><span>AWS EC2</span><span>Docker Compose</span></div><span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+      <a class="row" href="https://github.com/AdityaOnam/Amazon-ML-Challenge" rel="noopener" data-reveal><span class="n">03</span><h3>Retrieval at scale<small>Amazon ML Challenge &middot; Resume Ranker</small></h3><div class="tags"><span>Bi-encoders</span><span>Cross-encoders</span><span>LightGBM</span><span>Meta-blocking</span></div><span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+      <a class="row" href="https://github.com/AdityaOnam/Virtual-Private-Netwok-Prototype" rel="noopener" data-reveal><span class="n">04</span><h3>Systems<small>OnamVPN &middot; NSS App</small></h3><div class="tags"><span>Sockets</span><span>WireGuard</span><span>Concurrency</span><span>Kotlin</span><span>Firebase</span></div><span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+      <a class="row" href="https://github.com/AdityaOnam/ResearchWork" rel="noopener" data-reveal><span class="n">05</span><h3>ML research<small>PAFNet &middot; QSSM &middot; RAPID</small></h3><div class="tags"><span>PyTorch</span><span>Reaction-diffusion PDEs</span><span>PPO</span><span>SLURM</span><span>Diffusion MRI</span></div><span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+    </div>
+  </section>
+
+  <!-- WORK (cream) -->
+  <section class="panel-cream" id="work" data-nav="light">
+    <div class="wrap">
+      <span class="label" data-reveal>Projects</span>
+      <div class="sec-head">
+        <h2 class="h-xl" data-reveal>Selected work<span class="dot">.</span></h2>
+        <p data-reveal>Each one is public on GitHub. Numbers come from the project&rsquo;s own tests, scorers or leaderboard.</p>
+      </div>
+      <div class="work">
+        <a class="proj" href="https://github.com/AdityaOnam/ledgerlens" rel="noopener" data-reveal>
+          <div class="shot s-term"><div class="term" aria-hidden="true">
+            <div class="t"><i></i><i></i><i></i></div>
+            <div><span class="p">$</span> ledgerlens audit ./mailbox --mode supervised</div>
+            <div class="m">reading agreements, invoices, statements&hellip;</div>
+            <div><span class="ok">&#10003;</span> facts carry a verbatim quote and source</div>
+            <div><span class="w">!</span> price_over_contract &rarr; human review</div>
+            <div><span class="w">!</span> seats_over_licensed &rarr; recommend</div>
+            <div><span class="ok">&#10003;</span> report.json &middot; report.md</div>
+          </div></div>
+          <div class="meta"><div><h3>Ledgerlens</h3><p>SaaS-spend auditor. The model reads, the code decides.</p></div><span class="yr">2026 &middot; IN PROGRESS</span></div>
+        </a>
+        <a class="proj" href="https://github.com/AdityaOnam/Amazon-ML-Challenge" rel="noopener" data-reveal>
+          <div class="shot s-num"><div class="bignum" aria-hidden="true">
+            <div class="k">CANDIDATE PAIRS</div><div class="v">144.3M &rarr; <em>10.0M</em></div>
+            <div class="k">HELD-OUT MACRO F0.5</div><div class="v">0.99180</div>
+            <div class="k">TOP 100 OF 10,000+ TEAMS</div><div class="bar"><i style="width:99%"></i></div>
+          </div></div>
+          <div class="meta"><div><h3>Amazon ML Challenge</h3><p>Business entity resolution across US, India and France records.</p></div><span class="yr">2026 &middot; TOP 100</span></div>
+        </a>
+        <a class="proj" href="https://github.com/AdityaOnam/MediPilot" rel="noopener" data-reveal>
+          <div class="shot s-red"><div class="queue" aria-hidden="true">
+            <div class="hd"><span>TRIAGE QUEUE</span><span class="sim">SIMULATED DATA</span></div>
+            <div class="q"><b class="p1">P1</b><span>Chest pain, 58</span><span class="up">&uarr; raised</span></div>
+            <div class="q"><b class="p2">P2</b><span>High fever, child</span><span class="up">&uarr; raised</span></div>
+            <div class="q"><b class="p3">P3</b><span>Sprained ankle</span><span></span></div>
+            <div class="q"><b class="p3">P3</b><span>Follow-up visit</span><span></span></div>
+          </div></div>
+          <div class="meta"><div><h3>MediPilot</h3><p>Emergency triage that may raise a priority, never lower it.</p></div><span class="yr">2026 &middot; ACCENTURE R2</span></div>
+        </a>
+        <a class="proj" href="https://github.com/AdityaOnam/resume_ranking_system" rel="noopener" data-reveal>
+          <div class="shot s-light"><div class="rank" aria-hidden="true">
+            <div class="st"><span>STAGE 1 &middot; BI-ENCODER</span><span>ALL CANDIDATES</span></div>
+            <div class="bars"><i class="on" style="width:92%"></i><i class="on" style="width:84%"></i><i style="width:71%"></i><i style="width:63%"></i><i style="width:52%"></i></div>
+            <div class="st"><span>STAGE 2 &middot; CROSS-ENCODER</span><span>TOP 20</span></div>
+            <div class="bars"><i class="top" style="width:88%"></i><i class="on" style="width:76%"></i><i class="on" style="width:69%"></i></div>
+          </div></div>
+          <div class="meta"><div><h3>Resume Ranker</h3><p>Two-stage retrieval with a 9-metric ATS score, on AWS.</p></div><span class="yr">2026 &middot; LIVE</span></div>
+        </a>
+      </div>
+      <div class="work-more" data-reveal><a class="btn btn--dark" href="https://github.com/AdityaOnam?tab=repositories" rel="noopener">All repositories <span class="ic"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section class="stack" id="stack" data-nav="dark">
+    <div class="wrap">
+      <span class="label" data-reveal>Tools I reach for</span>
+      <p class="caps" data-reveal><span>Python</span> <span>PyTorch</span> <span>FastAPI</span> <span>PostgreSQL</span> <span>Supabase</span> <span>Docker</span> <span>AWS EC2</span> <span>React</span> <span>C / C++</span> <span>Kotlin</span> <span>Firebase</span> <span>SLURM</span> <span>Linux</span> <span>Git</span> <span>Claude API</span> <span>Sentence-Transformers</span> <span>spaCy</span></p>
+    </div>
+  </section>
+
+  <!-- BAND -->
+  <section class="band" id="band" data-nav="dark">
+    <div class="wrap">
+      <span class="label" data-reveal>Amazon ML Challenge 2026</span>
+      <h2 class="h-xl" data-reveal>Top 100 of 10,000+ teams<span style="opacity:.6">.</span></h2>
+      <p data-reveal>A cascade that cut 144.3 million candidate pairs to 10 million and scored them with LightGBM and fine-tuned cross-encoders, cross-fitted so validation gains carried to the leaderboard.</p>
+    </div>
+    <div class="ghost" aria-hidden="true">100</div>
+  </section>
+
+  <!-- RECOGNITION -->
+  <section class="recog" id="recognition" data-nav="dark">
+    <div class="wrap">
+      <span class="label" data-reveal>Recognition</span>
+      <div class="sec-head"><h2 class="h-l" data-reveal>Competitions and selections<span class="dot">.</span></h2></div>
+      <div class="rec" data-reveal><h3>Adobe University Hackathon 2026</h3><p>Brand AI Readiness Audit. Round 3: 614 of 3,00,000+ teams.</p><span class="tier hot">Quarter-finalist</span></div>
+      <div class="rec" data-reveal><h3>Flipkart GRiD 8.0</h3><p>&ldquo;Prompt the Future&rdquo;.</p><span class="tier">Semi-finalist</span></div>
+      <div class="rec" data-reveal><h3>Amazon ML Challenge 2026</h3><p>Entity resolution, macro F0.5 0.99180 held out.</p><span class="tier">Top 100</span></div>
+      <div class="rec" data-reveal><h3>Amazon ML Summer School 2026</h3><p>3,000 selected of 134,000+ applicants.</p><span class="tier">Top 2.2%</span></div>
+      <div class="rec" data-reveal><h3>Accenture Innovation Challenge 2026</h3><p>MediPilot. 1,000 of 5,000 teams to Round 2.</p><span class="tier">Round 2</span></div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="live" id="live" data-nav="dark" aria-label="Live numbers">
+    <div class="wrap">
+      <div class="lv" data-reveal><small>GITHUB &middot; 12 MONTHS</small><b id="lv-contrib">335</b><p>contributions</p></div>
+      <div class="lv" data-reveal><small>LAST PUSH</small><b id="lv-repo" style="font-size:clamp(22px,2vw,30px)">ledgerlens</b><p id="lv-ago">recently</p></div>
+      <div class="lv" data-reveal><small>CODEFORCES</small><b id="lv-cf">1204</b><p>peak rating &middot; <b id="lv-cfnow">1104</b> now</p></div>
+      <div class="lv" data-reveal><small>LEETCODE</small><b>369</b><p>solved &middot; synced daily</p></div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close" id="contact" data-nav="dark">
+    <div class="wrap">
+      <span class="label" data-reveal>Contact</span>
+      <div class="top">
+        <h2 class="h-xl" data-reveal>Let&rsquo;s build what&rsquo;s next<span class="dot">.</span></h2>
+        <div data-reveal style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+          <a class="mail" href="mailto:adityaonam23@gmail.com">adityaonam23@gmail.com</a>
+          <a class="btn btn--light" href="https://www.linkedin.com/in/aditya-onam/" rel="noopener">LinkedIn <span class="ic"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
+        </div>
+      </div>
+      <div class="word" aria-hidden="true" translate="no">Onam<span class="dot">.</span></div>
+      <div class="foot"><span>&copy; <span id="yr">2026</span> Aditya Onam</span><nav aria-label="Footer"><a href="https://github.com/AdityaOnam" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/aditya-onam/" rel="noopener">LinkedIn</a><a href="https://codeforces.com/profile/adityaonam" rel="noopener">Codeforces</a><a href="../">v1</a><a href="../v2/">v2</a></nav></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get("motion") === "on") document.documentElement.classList.add("force-motion");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches && q.get("motion") !== "on";
+  document.documentElement.classList.toggle("js", !calm);
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  /* nav: solid after the hero, light over the cream panel */
+  const nav = document.getElementById("nav");
+  const navState = () => {
+    nav.classList.toggle("solid", scrollY > 40);
+    const y = 34; let mode = "dark";
+    document.querySelectorAll("[data-nav]").forEach(s => { const r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) mode = s.dataset.nav; });
+    nav.classList.toggle("light", mode === "light");
+  };
+  addEventListener("scroll", navState, { passive: true }); navState();
+
+  /* hero entrance + count-up, scroll reveals */
+  if (!calm) {
+    requestAnimationFrame(() => document.getElementById("hero").classList.add("go"));
+    document.querySelectorAll("[data-count]").forEach((b, k) => { const v = +b.dataset.count; b.textContent = "0"; const t0 = performance.now() + 900 + k * 120;
+      const f = t => { const p = Math.max(0, Math.min(1, (t - t0) / 1200)); b.textContent = Math.round(v * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("[data-reveal]").forEach((el, i) => { el.style.transitionDelay = ((i % 4) * 70) + "ms"; io.observe(el); });
+  }
+
+  /* hero canvas: a dotted signal surface. Rows of dots form a wave field in perspective;
+     on load they fall in from above, then the field breathes; the pointer bends it. */
+  (() => {
+    const cv = document.getElementById("wave"), cx = cv.getContext("2d");
+    let W, H, R = Math.min(devicePixelRatio || 1, 2), mx = 0, my = 0, tmx = 0, tmy = 0;
+    const COLS = 120, ROWS = 34, pts = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) pts.push({ u: c / (COLS - 1), v: r / (ROWS - 1), d: Math.random() * .5, h: 1.5 + Math.random() * 2 });
+    const size = () => { const b = cv.getBoundingClientRect(); W = cv.width = b.width * R; H = cv.height = b.height * R; };
+    addEventListener("resize", size); size();
+    cv.parentElement.addEventListener("pointermove", e => { const b = cv.getBoundingClientRect(); tmx = (e.clientX - b.left) / b.width - .5; tmy = (e.clientY - b.top) / b.height - .5; });
+    const t0 = performance.now(), acc = getComputedStyle(document.documentElement).getPropertyValue("--acc").trim();
+    const frame = now => {
+      const t = (now - t0) / 1000; mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+      cx.clearRect(0, 0, W, H);
+      for (const p of pts) {
+        const z = .35 + p.v * 1.6;                                   // depth: near rows at the bottom
+        const x0 = (p.u - .5) * 2.6;
+        let y = Math.sin(x0 * 2.1 + t * .7 + p.v * 3) * .16 + Math.sin(x0 * 5.3 - t * .45 + p.v * 7) * .05;
+        y += Math.exp(-((x0 - mx * 2.6) ** 2 + (p.v - .55) ** 2 * 4) / .18) * (.28 + my * .2);   // pointer bump
+        const intro = calm ? 1 : Math.min(1, Math.max(0, (t - p.d) / 1.4)); const e = 1 - Math.pow(1 - intro, 4);
+        const sx = W / 2 + (x0 / z) * W * .42;
+        const sy = H * .58 + ((-y + .55 - p.v * .02) / z) * H * .55 - (1 - e) * H * p.h * .4;
+        if (sx < -10 || sx > W + 10) continue;
+        const a = (1 - p.v * .75) * e * .9;
+        const hot = y > .22;
+        cx.globalAlpha = hot ? Math.min(1, a + .25) : a * .55;
+        cx.fillStyle = hot ? acc : "#f1f0ec";
+        const s = (hot ? 1.9 : 1.25) * R / z * .9;
+        cx.fillRect(sx, sy, s, s);
+      }
+      cx.globalAlpha = 1;
+      if (!calm) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  })();
+
+  /* live numbers (fall back to the values written in the HTML) */
+  const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago"; };
+  const J = u => fetch(u).then(r => r.ok ? r.json() : Promise.reject());
+  J("https://github-contributions-api.jogruber.de/v4/AdityaOnam?y=last").then(d => document.getElementById("lv-contrib").textContent = d.total.lastYear).catch(() => {});
+  J("https://api.github.com/users/AdityaOnam/repos?sort=pushed&per_page=1").then(([r]) => { if (!r) return;
+    document.getElementById("lv-repo").textContent = r.name; document.getElementById("lv-ago").textContent = "pushed " + ago(r.pushed_at);
+    document.getElementById("lastpush").textContent = "last push " + ago(r.pushed_at); }).catch(() => {});
+  J("https://codeforces.com/api/user.info?handles=adityaonam").then(d => { const u = d.result[0];
+    document.getElementById("lv-cf").textContent = u.maxRating; document.getElementById("lv-cfnow").textContent = u.rating; }).catch(() => {});
+</script>
+</body>
+</html>

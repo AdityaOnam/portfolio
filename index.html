@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aditya Onam</title>
+<title>Aditya Onam: software, agentic AI and ML research at IIT Patna</title>
+<meta name="description" content="Aditya Onam, B.Tech Mathematics and Computing at IIT Patna. Agentic AI tools, backends, retrieval at scale, systems and physics-informed ML research.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27%3E%3Cstop offset=%270%27 stop-color=%27%23f58b27%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23ef4936%27/%3E%3Cstop offset=%271%27 stop-color=%27%23f3812b%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27url(%23g)%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Georgia,serif%27 font-weight=%27700%27 font-size=%2715%27 text-anchor=%27middle%27 fill=%27%23fff%27%3EAO%3C/text%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aditya Onam">
+<meta property="og:description" content="Software, agentic AI and ML research. B.Tech Mathematics and Computing, IIT Patna.">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
@@ -180,7 +188,7 @@
   .lc .bar .src i{width:6px;height:6px;border-radius:50%;background:#22c55e}
   .lc .bar .src i.stale{background:#f59e0b}
   .lc .bd{padding:14px}
-  .lc h4{font-family:Lora,Georgia,serif;font-weight:700;font-size:21px;color:var(--ink)}
+  .lc h4,.lc .h4{font-family:Lora,Georgia,serif;font-weight:700;font-size:21px;color:var(--ink)}
   .big{font-family:Lora,Georgia,serif;font-weight:700;font-size:32px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
   .lbl{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--mu)}
   .row{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
@@ -205,8 +213,80 @@
   @keyframes sk{50%{opacity:.5}}
   @media (max-width:900px){.lgrid{grid-template-columns:1fr}.lc.w2{grid-column:auto}}
 
-  /* mockup-only theme picker */
-  .picker{display:none}
+
+  /* ================= v2 layer =================
+     From the Vercel web-interface guidelines, the taste skill's checker and the Linear/Vercel DESIGN.md references:
+     visible focus, skip link, balanced headings, one flat accent used sparingly, hairlines instead of glows,
+     2px hover lift, cards as real links with real tool icons, a pause control for looping motion. */
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+  a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .skip{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;transition:top .15s}
+  .skip:focus{top:10px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  h1,h2,.tag{text-wrap:balance}
+  section[id],#tracks{scroll-margin-top:72px}
+  .links a{border-radius:6px}
+  .links a[aria-current]{color:var(--ink)}
+
+  /* quieter surfaces: hairlines, accent only where it means something */
+  .pill{box-shadow:none;border-color:var(--line-2)}
+  .hl{box-shadow:none}
+  .card,.hero.seq .card.on{box-shadow:none;border:1px solid var(--line-2);background:var(--card)}
+  .hero.seq .card{box-shadow:none}
+  a.card{display:block;color:inherit;text-decoration:none}
+  a.card:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:none}
+  .card .bar{color:var(--mu);letter-spacing:.04em;font-weight:500}
+  .card .bar img{width:16px;height:16px;flex:none}
+  .card .bar .f{font:500 11px "JetBrains Mono",monospace;color:var(--mu)}
+  .card .bar .go{margin-left:auto;color:var(--mu-2);transition:transform .15s ease-out,color .15s}
+  a.card:hover .bar .go{color:var(--acc);transform:translate(2px,-2px)}
+  [data-mode=dark] .card .bar img.inv{filter:invert(1)}
+  .wire{background:var(--line-2)}
+  .wire i{filter:none}
+  .lc{box-shadow:none;border:1px solid var(--line-2)}
+  .lc:hover{transform:none;box-shadow:none}
+  .lc .bar{color:var(--mu)}
+  .sec-sub{color:var(--mu)}
+
+  /* stats link to their proof */
+  a.stat{color:inherit;text-decoration:none;border-radius:8px;padding:2px 6px}
+  a.stat span{border-bottom:1px solid transparent;transition:border-color .15s}
+  a.stat:hover span{color:var(--ink);border-bottom-color:var(--acc)}
+
+  /* pause control for everything that loops */
+  .pause{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mu);letter-spacing:.1em}
+  .pause:hover{color:var(--ink);border-color:var(--acc)}
+  html.paused .glyph,html.paused .wire i,html.paused .cur,html.paused .kicker .dot,html.paused .live .dot,html.paused .foot .cue i{animation-play-state:paused}
+
+  /* phones: one column of cards, no orphan */
+  @media (max-width:900px){.tracks{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}.stats{gap:10px 24px}}
+  /* hero geometry = byungkwanlee.github.io (measured at 1903x900, 1503x700, 1280x650):
+     the section is a grid one screen tall (min-height 100vh minus the 57px nav, padding 48/24/88) whose content is
+     centred vertically, so the block rises on shorter windows; the name is min(92px, 6.6vw); the pill is 64px tall;
+     the live line and scroll/replay/pause row sit at the bottom of the hero, out of the centring, like his cue. */
+  .hero{display:grid;align-items:center;min-height:calc(100vh - 57px);min-height:calc(100svh - 57px)}
+  .hero .inner{padding-top:2px;width:100%}
+  h1{font-size:min(92px,6.6vw);margin-top:17px}
+  .stats{margin-top:31px}
+  @media (min-width:901px){.pill{height:64px;box-sizing:border-box}}
+  .hero-foot{position:absolute;left:0;right:0;bottom:22px;z-index:2;display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:0 24px}
+  #liveRow,#foot{display:inline-flex;align-items:center;margin:0}
+  #liveRow .live{margin:0;padding-top:0;border-top:0}
+  #foot{gap:12px}
+  @media (max-width:900px){.hero-foot{position:static;margin-top:28px}.hero{padding-bottom:40px}}
+  @media (max-width:640px){
+    .pill{flex-wrap:wrap;justify-content:center;gap:6px 8px;padding:10px 16px;border-radius:18px;font-size:16px;max-width:100%}
+    .pill .tagc{font-size:11px;padding:4px 8px}
+    .picker{display:none!important}
+  }
+  .pause:focus-visible,.replay:focus-visible,.picker button:focus-visible,.tg:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .pause,.replay{min-height:36px;padding:6px 14px;box-sizing:border-box}
+  .brand{padding:8px 4px;margin:-8px -4px}
+  h1.static .ch{text-shadow:1px 0 color-mix(in srgb,var(--g1) 45%,transparent),-1px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
+
+  /* theme picker: visible in v2 so the palettes can be compared */
+  .picker{position:fixed;right:16px;bottom:16px;z-index:50;background:rgba(12,12,14,.92);color:#eee;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;font:12px Inter,sans-serif;display:grid;grid-template-columns:repeat(4,auto);gap:4px}
+  .picker i{width:14px!important;height:14px!important;border-radius:50%!important}
   .picker button{all:unset;cursor:pointer;padding:6px 9px;border-radius:8px;display:flex;align-items:center;gap:6px}
   .picker button.on{background:rgba(255,255,255,.16)}
   .picker i{width:22px;height:10px;border-radius:5px;display:inline-block}
@@ -216,17 +296,20 @@
 <body>
 <div id="boot" aria-hidden="true"><div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div></div>
 
-<nav>
+<a class="skip" href="#top">Skip to content</a>
+<header>
+<nav aria-label="Main">
   <div class="wrap">
-    <div class="brand">Aditya Onam <span class="p">~/main</span></div>
-    <div class="links"><a href="#">Projects</a><a href="#">Experience</a><a href="#">Research</a><a href="#">Achievements</a><a href="#">Contact</a></div>
+    <a class="brand" href="#top" style="text-decoration:none" translate="no">Aditya Onam <span class="p">~/main</span></a>
+    <div class="links"><a href="#tracks">Work</a><a href="#live-sec">Live</a><a href="https://github.com/AdityaOnam" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/aditya-onam/" rel="noopener">LinkedIn</a><a href="mailto:adityaonam23@gmail.com">Email</a></div>
     <div style="display:flex;gap:8px">
-      <button class="kbd tg" id="ic" aria-pressed="false" title="Show tool logos in their original colours"><i class="ti ti-palette"></i><span>Icons: mono</span></button>
-      <div class="kbd"><i class="ti ti-search"></i>Search <kbd>⌘K</kbd></div>
-      <button class="kbd tg" id="mode" aria-label="Toggle light and dark"><i class="ti ti-sun"></i></button>
+      <button class="kbd tg" id="ic" aria-pressed="false" title="Show tool logos in their original colours"><i class="ti ti-palette" aria-hidden="true"></i><span>Icons: mono</span></button>
+      <button class="kbd tg" id="mode" aria-label="Switch between light and dark"><i class="ti ti-sun" aria-hidden="true"></i></button>
     </div>
   </div>
 </nav>
+</header>
+<main id="top">
 
 <section class="hero" id="hero">
   <canvas id="net"></canvas>
@@ -240,31 +323,34 @@
       <div class="tag st">Shipping software that<span class="hl" id="hw">scales.</span><span class="cur"></span></div>
     </div>
 
+    <h2 class="sr-only">What I build</h2>
     <div class="tracks" id="tracks">
       <div class="wire"><span class="fill" id="fill"></span><i></i><i></i><i></i></div>
-      <div class="card"><div class="bar"><s></s><s></s><s></s><span>01</span></div><h3>Agentic AI</h3><p>Ledgerlens · MediPilot</p></div>
-      <div class="card"><div class="bar"><s></s><s></s><s></s><span>02</span></div><h3>Backend</h3><p>FastAPI · Postgres · AWS</p></div>
-      <div class="card"><div class="bar"><s></s><s></s><s></s><span>03</span></div><h3>Retrieval</h3><p>Amazon ML · Resume Ranker</p></div>
-      <div class="card"><div class="bar"><s></s><s></s><s></s><span>04</span></div><h3>Systems</h3><p>OnamVPN · NSS App</p></div>
-      <div class="card"><div class="bar"><s></s><s></s><s></s><span>05</span></div><h3>Research</h3><p>PAFNet · QSSM · RAPID</p></div>
+      <a class="card" href="https://github.com/AdityaOnam/ledgerlens" rel="noopener"><div class="bar"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/claude/claude-original.svg" width="16" height="16" alt="" class=""><span class="f">agents/</span><i class="ti ti-arrow-up-right go" aria-hidden="true"></i></div><h3>Agentic AI</h3><p>Ledgerlens · MediPilot</p></a>
+      <a class="card" href="https://github.com/AdityaOnam/resume_ranking_system" rel="noopener"><div class="bar"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" width="16" height="16" alt="" class=""><span class="f">backend/</span><i class="ti ti-arrow-up-right go" aria-hidden="true"></i></div><h3>Backend</h3><p>FastAPI · Postgres · AWS</p></a>
+      <a class="card" href="https://github.com/AdityaOnam/Amazon-ML-Challenge" rel="noopener"><div class="bar"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" width="16" height="16" alt="" class=""><span class="f">retrieval/</span><i class="ti ti-arrow-up-right go" aria-hidden="true"></i></div><h3>Retrieval</h3><p>Amazon ML · Ranker</p></a>
+      <a class="card" href="https://github.com/AdityaOnam/Virtual-Private-Netwok-Prototype" rel="noopener"><div class="bar"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" width="16" height="16" alt="" class=""><span class="f">systems/</span><i class="ti ti-arrow-up-right go" aria-hidden="true"></i></div><h3>Systems</h3><p>OnamVPN · NSS App</p></a>
+      <a class="card" href="https://github.com/AdityaOnam/ResearchWork" rel="noopener"><div class="bar"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" width="16" height="16" alt="" class=""><span class="f">research/</span><i class="ti ti-arrow-up-right go" aria-hidden="true"></i></div><h3>Research</h3><p>PAFNet · QSSM · RAPID</p></a>
     </div>
 
     <div class="stats st" id="stats">
-      <div class="stat"><b data-v="7">7</b><span>PROJECTS</span></div>
-      <div class="stat"><b data-v="550" data-s="+">550+</b><span>TESTS WRITTEN</span></div>
-      <div class="stat"><b data-v="800" data-s="+">800+</b><span>PROBLEMS SOLVED</span></div>
-      <div class="stat"><b data-v="335" id="st-contrib">335</b><span>CONTRIBUTIONS</span></div>
+      <a class="stat" href="https://github.com/AdityaOnam?tab=repositories" rel="noopener"><b data-v="7">7</b><span>PROJECTS</span></a>
+      <a class="stat" href="https://github.com/AdityaOnam/ledgerlens/tree/main/tests" rel="noopener"><b data-v="550" data-s="+">550+</b><span>TESTS WRITTEN</span></a>
+      <a class="stat" href="https://codeforces.com/profile/adityaonam" rel="noopener"><b data-v="800" data-s="+">800+</b><span>PROBLEMS SOLVED</span></a>
+      <a class="stat" href="https://github.com/AdityaOnam" rel="noopener"><b data-v="335" id="st-contrib">335</b><span>CONTRIBUTIONS</span></a>
     </div>
 
+  </div>
+  <div class="hero-foot">
     <div class="st" id="liveRow"><div class="live" id="live"><span class="dot"></span><span id="livetx">online · building <b>ledgerlens</b></span></div></div>
-    <div class="foot st" id="foot"><span class="cue"><i></i>SCROLL FOR LIVE DATA</span><button class="replay" id="replay" aria-label="Replay intro"><i class="ti ti-refresh"></i>REPLAY</button></div>
+    <div class="foot st" id="foot"><span class="cue"><i></i>SCROLL FOR LIVE DATA</span><button class="replay" id="replay" aria-label="Replay the intro"><i class="ti ti-refresh" aria-hidden="true"></i>REPLAY</button><button class="pause" id="pause" aria-pressed="false"><i class="ti ti-player-pause" aria-hidden="true"></i><span>PAUSE MOTION</span></button></div>
   </div>
 </section>
 
 <section class="live-sec" id="live-sec">
   <div class="sec-wrap">
     <div class="sec-k"><span class="dot"></span>LIVE &nbsp;&middot;&nbsp; PULLED ON PAGE LOAD</div>
-    <div class="sec-h">What I&rsquo;m shipping, <span class="grad">right now</span></div>
+    <h2 class="sec-h">What I&rsquo;m shipping, <span class="grad">right now</span></h2>
     <div class="sec-sub">Real numbers from GitHub and Codeforces, fetched when you opened this page.</div>
 
     <div class="lgrid">
@@ -272,9 +358,9 @@
         <div class="bar"><s></s><s></s><s></s>&nbsp;GITHUB ACTIVITY<span class="src"><i id="src-gh"></i>github</span></div>
         <div class="bd">
           <div class="row">
-            <div><div class="big" id="gh-total"><span class="skel">000</span></div><div class="lbl">CONTRIBUTIONS &middot; 12 MO</div></div>
-            <div><div class="big" id="gh-active"><span class="skel">00</span></div><div class="lbl">ACTIVE DAYS &middot; 30 D</div></div>
-            <div><div class="big" id="gh-best"><span class="skel">00</span></div><div class="lbl">BEST DAY</div></div>
+            <div><div class="big" id="gh-total">335</div><div class="lbl">CONTRIBUTIONS &middot; 12 MO</div></div>
+            <div><div class="big" id="gh-active">9</div><div class="lbl">ACTIVE DAYS &middot; 30 D</div></div>
+            <div><div class="big" id="gh-best">37</div><div class="lbl">BEST DAY</div></div>
           </div>
           <div class="heat" id="heat"></div>
         </div>
@@ -283,25 +369,25 @@
       <div class="lc">
         <div class="bar"><s></s><s></s><s></s>&nbsp;NOW BUILDING<span class="src"><i id="src-ll"></i>github</span></div>
         <div class="bd">
-          <h4>Ledgerlens</h4>
+          <h3 class="h4">Ledgerlens</h3>
           <div style="font-size:12px;color:var(--mu);margin-top:2px">SaaS-spend auditor &middot; &ldquo;the model reads, the code decides&rdquo;</div>
           <div class="prog"><i id="ll-prog"></i></div>
           <div class="lbl" id="ll-day">ROADMAP &middot; DAY 2 OF 7</div>
-          <div class="commit" id="ll-commit"><span class="skel">loading latest commit</span></div>
+          <div class="commit" id="ll-commit">github.com/AdityaOnam/ledgerlens</div>
         </div>
       </div>
 
       <div class="lc">
         <div class="bar"><s></s><s></s><s></s>&nbsp;RECENT PUSHES<span class="src"><i id="src-rp"></i>github</span></div>
-        <div class="bd"><ul class="feed" id="feed"><li><span class="skel">loading repositories</span></li></ul></div>
+        <div class="bd"><ul class="feed" id="feed"><li><a href="https://github.com/AdityaOnam?tab=repositories" style="color:inherit">See all repositories on GitHub</a></li></ul></div>
       </div>
 
       <div class="lc">
         <div class="bar"><s></s><s></s><s></s>&nbsp;CODEFORCES<span class="src"><i id="src-cf"></i>codeforces</span></div>
         <div class="bd">
           <div class="row">
-            <div><div class="big" id="cf-rating"><span class="skel">0000</span></div><div class="lbl">RATING</div></div>
-            <div><div class="big" id="cf-max"><span class="skel">0000</span></div><div class="lbl">PEAK</div></div>
+            <div><div class="big" id="cf-rating">1104</div><div class="lbl">RATING</div></div>
+            <div><div class="big" id="cf-max">1204</div><div class="lbl">PEAK</div></div>
           </div>
           <svg class="spark" id="cf-spark" viewBox="0 0 300 46" preserveAspectRatio="none"></svg>
           <div class="lbl" id="cf-rank" style="margin-top:4px">&nbsp;</div>
@@ -315,14 +401,15 @@
             <div><div class="big">369</div><div class="lbl">SOLVED</div></div>
             <div><div class="big">800+</div><div class="lbl">ALL PLATFORMS</div></div>
           </div>
-          <div style="font-size:12px;color:var(--mu);margin-top:12px;line-height:1.5">LeetCode blocks browser requests, so this number is refreshed once a day by a GitHub Action, not on page load.</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:12px;line-height:1.5">LeetCode blocks browser requests, so this number is refreshed once a day by a GitHub Action instead of on page load.</div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="picker" id="picker"></div>
+</main>
+<div class="picker" id="picker" aria-label="Palettes (comparison only)"></div>
 
 <script>
   const q = new URLSearchParams(location.search);
@@ -335,13 +422,13 @@
 
   /* ---------- theme (default: pure black) ---------- */
   // Final pair: M2 Midnight ink (default) <-> A2 Azure mist.
-  const keep = ["M2", "A2"]; THEMES.splice(0, THEMES.length, ...THEMES.filter(t => keep.includes(t.id)));
-  let idx = Math.max(0, THEMES.findIndex(t => t.id === (q.get("t") || localStorage.getItem("theme") || "M2")));
-  const set = i => { idx = i; applyTheme(THEMES[i]); localStorage.setItem("theme", THEMES[i].id);
+  const keep = ["O1", "O1L"]; THEMES.splice(0, THEMES.length, ...THEMES.filter(t => keep.includes(t.id)));
+  let idx = Math.max(0, THEMES.findIndex(t => t.id === (q.get("t") || localStorage.getItem("theme-v2") || "O1")));
+  const set = i => { idx = i; applyTheme(THEMES[i]); localStorage.setItem("theme-v2", THEMES[i].id);
     const mi = document.querySelector("#mode i"); if (mi) mi.className = "ti " + (THEMES[i].mode === "light" ? "ti-moon" : "ti-sun");
     document.querySelectorAll(".picker button").forEach((b, j) => b.classList.toggle("on", j === i)); };
   document.getElementById("picker").innerHTML = THEMES.map((t, i) =>
-    `<button data-i="${i}" title="${t.name}"><i style="background:linear-gradient(90deg,${t.g.join(",")})"></i>${t.id}</button>`).join("");
+    `<button data-i="${i}" title="${t.name}: ${t.note}"><i style="background:${t.acc}"></i>${t.name}</button>`).join("");
   document.querySelectorAll(".picker button").forEach(b => b.onclick = () => set(+b.dataset.i));
   document.getElementById("mode").onclick = () => set(THEMES.findIndex(t => t.id === THEMES[idx].pair));
   set(idx);
@@ -385,6 +472,15 @@
   setIcons((q.get("icons") || localStorage.getItem("icons")) === "color");
   ic.onclick = () => setIcons(!document.body.classList.contains("icons-color"));
 
+  /* ---------- pause motion (anything looping past 5 s gets a control) ---------- */
+  let paused = localStorage.getItem("motion-paused") === "1";
+  const pauseBtn = document.getElementById("pause");
+  const setPaused = p => { paused = p; document.documentElement.classList.toggle("paused", p);
+    pauseBtn.setAttribute("aria-pressed", p); pauseBtn.querySelector("span").textContent = p ? "PLAY MOTION" : "PAUSE MOTION";
+    pauseBtn.querySelector("i").className = "ti " + (p ? "ti-player-play" : "ti-player-pause"); localStorage.setItem("motion-paused", p ? "1" : "0");
+    if (!p && typeof draw === "function" && !calm) requestAnimationFrame(draw); };
+  pauseBtn.onclick = () => setPaused(!paused);
+
   /* ---------- node network canvas ---------- */
   const cv = document.getElementById("net"), cx = cv.getContext("2d");
   let W, H, pts = [], mouse = { x: -999, y: -999 };
@@ -405,7 +501,7 @@
       for (let j = i + 1; j < pts.length; j++) { const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < D) { cx.strokeStyle = col; cx.globalAlpha = (1 - d / D) * (md < 160 * devicePixelRatio ? .55 : .18); cx.lineWidth = devicePixelRatio; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); } }
     }
-    cx.globalAlpha = 1; if (!calm) requestAnimationFrame(draw);
+    cx.globalAlpha = 1; if (!calm && !paused) requestAnimationFrame(draw);
   };
   draw();
 
@@ -461,6 +557,7 @@
     const letters = nameCells.filter(c => /[A-Za-z]/.test(c.dataset.c));
     await sleep(2400);
     while (alive()) {
+      if (paused) { await sleep(600); continue; }
       const picks = letters.slice().sort(() => Math.random() - .5).slice(0, 2);
       nameEl.classList.add("static");
       for (let f = 0; f < 6 && alive(); f++) { picks.forEach(c => { c.classList.add("glitch"); c.textContent = Math.random() < .3 ? c.dataset.c : rnd(CODE); }); await sleep(50); }
@@ -489,6 +586,7 @@
   async function rotateWords(alive) {
     for (let i = 1; alive(); i = (i + 1) % WORDS.length) {
       await sleep(2600); if (!alive()) return;
+      while (paused && alive()) await sleep(600);
       hw.style.width = widths[i] + "px";
       hw.classList.remove("swap"); void hw.offsetWidth; hw.classList.add("swap");
       scramble(hw, WORDS[i], alive);
@@ -548,6 +646,7 @@
   }
 
   document.getElementById("replay").onclick = play;
+  setPaused(paused);
   if (!calm) {
     hero.addEventListener("pointermove", e => { if (e.pointerType === "touch") return;
       const r = hero.getBoundingClientRect(); hero.style.setProperty("--mx", (e.clientX - r.left) + "px"); hero.style.setProperty("--my", (e.clientY - r.top) + "px");
@@ -559,7 +658,7 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(play, bootMs));
   } else if (!embed) {
     // Reduced motion: same order, opacity only, final text from the start.
-    document.getElementById("replay").style.display = "none";
+    document.getElementById("replay").style.display = "none"; pauseBtn.style.display = "none";
     const fill = document.getElementById("fill"); fill.style.transform = "scaleX(1)"; fill.style.opacity = ".35";
     hero.classList.add("seq", "gentle"); nameEl.classList.add("st");
     const order = [hero.querySelector(".kicker"), nameEl, hero.querySelector(".pill"), hero.querySelector(".tag"),

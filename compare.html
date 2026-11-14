@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio orange: dark and cream</title>
+<style>
+  body{margin:0;background:#111;color:#ddd;font:13px Inter,system-ui,sans-serif}
+  header{display:flex;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid #222}
+  header b{color:#fff}
+  header a{color:#f3812d}
+  label{display:flex;gap:6px;align-items:center}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+  .pane{display:flex;flex-direction:column;gap:6px}
+  .pane span{font-weight:600;color:#fff}
+  .frame{position:relative;width:100%;aspect-ratio:1600/1000;overflow:hidden;border:1px solid #2a2a2a;border-radius:8px;background:#000}
+  .frame iframe{position:absolute;top:0;left:0;width:1600px;height:1000px;border:0;transform-origin:0 0}
+</style>
+</head>
+<body>
+<header><b>Current version</b>
+  <label><input type="checkbox" id="motion"> force motion (?motion=on)</label>
+  <a href="./" style="margin-left:auto">open full page</a>
+</header>
+<div class="row">
+  <div class="pane"><span>Studio orange · dark</span><div class="frame"><iframe id="a" title="Dark"></iframe></div></div>
+  <div class="pane"><span>Studio orange · cream</span><div class="frame"><iframe id="b" title="Cream"></iframe></div></div>
+</div>
+<script>
+  const a = document.getElementById("a"), b = document.getElementById("b"), m = document.getElementById("motion");
+  const load = () => { const mo = m.checked ? "&motion=on" : ""; a.src = "./?t=O1" + mo; b.src = "./?t=O1L" + mo; };
+  m.onchange = load; load();
+  const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1600})`);
+  addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>
