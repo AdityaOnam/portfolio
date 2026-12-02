@@ -16,6 +16,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
 <script src="themes.js"></script>
+<script>
+  // Hide the hero until the opening sequence starts (only when it will actually play), so nothing flashes first.
+  (function () { var q = new URLSearchParams(location.search);
+    if (q.has("embed") || (matchMedia("(prefers-reduced-motion: reduce)").matches && q.get("motion") !== "on")) return;
+    document.documentElement.classList.add("js-intro"); })();
+</script>
 <style>
   /* Fonts and sizes are byungkwanlee.github.io's, measured at 1903px in DevTools:
      name Lora 92/700 · kicker Inter 12/600 +.18em · pill Inter 25/700 · tagline Inter 42/800
@@ -26,13 +32,34 @@
   html,body{background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
   .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-  /* ---------- boot loader ---------- */
-  #boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .45s ease,visibility .45s}
-  #boot.done{opacity:0;visibility:hidden}
-  #boot pre{font:500 14px/1.9 "JetBrains Mono",monospace;color:var(--mu);min-width:440px}
-  #boot .ok{color:var(--g2)}
-  #boot .bar{height:2px;margin-top:14px;background:var(--line);overflow:hidden}
-  #boot .bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .9s cubic-bezier(.4,0,.2,1)}
+  /* ---------- boot loader: the page "decrypts" itself ----------
+     key exchange log -> a ciphertext block resolves row by row into plaintext -> tag verified -> ACCESS GRANTED -> fade.
+     Plays on every load; a click or any key skips it. Reduced motion gets the decrypted state, no scrambling. */
+  #boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;cursor:pointer;
+     transition:opacity .5s ease,visibility .5s,filter .5s ease}
+  #boot::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+     background:repeating-linear-gradient(180deg,transparent 0 3px,color-mix(in srgb,var(--ink) 3%,transparent) 3px 4px)}
+  #boot.done{opacity:0;visibility:hidden;filter:blur(6px)}
+  #boot .term{position:relative;width:min(620px,92vw);font:500 13px/1.75 "JetBrains Mono",monospace;color:var(--mu)}
+  #boot .hd{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;color:var(--mu-2);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+  #boot .hd b{font-weight:600;color:var(--g1)}
+  #boot .log{white-space:pre-wrap;min-height:calc(3 * 1.75em)}
+  #boot .log .ok{color:var(--g1)}
+  #boot .log .cmd{color:var(--ink)}
+  #boot .cipher{margin-top:12px;padding:12px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);white-space:pre;overflow:hidden;opacity:0;transition:opacity .25s}
+  #boot .cipher.on{opacity:1}
+  #boot .cipher .k{color:var(--mu-2)}
+  #boot .cipher .x{color:color-mix(in srgb,var(--g1) 45%,var(--mu-2))}
+  #boot .cipher .p{color:var(--ink);transition:color .5s}
+  #boot .cipher .p.hot{color:var(--g1);transition:none}
+  #boot .meta{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;letter-spacing:.12em;color:var(--mu-2);font-variant-numeric:tabular-nums}
+  #boot .bar{height:2px;margin-top:8px;background:var(--line);overflow:hidden}
+  #boot .bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .12s linear}
+  #boot .grant{margin-top:14px;min-height:1.75em;font-weight:600;letter-spacing:.32em;color:var(--g1);opacity:0}
+  #boot .grant.on{animation:grant .55s ease-out forwards}
+  @keyframes grant{0%{opacity:0;letter-spacing:.6em}30%{opacity:1}45%{opacity:.35}60%{opacity:1}100%{opacity:1;letter-spacing:.32em}}
+  #boot .hint{margin-top:18px;font-size:10.5px;letter-spacing:.14em;color:var(--mu-2);opacity:.7}
+  @media (max-width:640px){#boot .term{font-size:11px}#boot .hd span:last-child{display:none}}
 
   /* ---------- nav (Lee: 57px, brand Lora, links Inter 14/500) ---------- */
   nav{position:sticky;top:0;z-index:20;height:57px;display:flex;align-items:center;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -61,10 +88,6 @@
   .glyph .m{position:absolute;inset:0;background:var(--grad);
      -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
   .glyph .c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
-  /* colour mode: each tool shows its original brand colours */
-  body.icons-color .glyph{opacity:.6;width:32px;height:32px}
-  body.icons-color .glyph .m{display:none}
-  body.icons-color .glyph .c{display:block}
   [data-mode=dark] .glyph .c.inv{filter:invert(1)}
   @keyframes float{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(8px,-16px) rotate(3deg)}}
   .inner{position:relative;z-index:2;max-width:980px;margin:0 auto;padding-top:72px}
@@ -124,13 +147,29 @@
   /* ---------- opening sequence (only when .hero.seq is set; without JS everything is simply visible) ---------- */
   .hero.seq .st{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
   .hero.seq .st.in{opacity:1;transform:none}
+  /* ---------- opening: the hero IS the intro (byungkwanlee.github.io style) ----------
+     Nothing shows until the sequence starts; the name then rolls letter by letter through the alphabet
+     (A -> B -> ... -> its letter), tinted while rolling, with a small pulse as each letter locks.
+     Afterwards it takes a TV-static burst every few seconds: RGB-split slices + katakana flicker. */
+  html.js-intro .hero:not(.go) :is(h1,.st,#tracks){visibility:hidden}
+  html.js-intro .hero:not(.go) :is(.st,.card){transition:none!important}
+  h1{position:relative}
+  [data-mode=dark] h1{text-shadow:0 0 4px rgba(255,220,200,.35),0 0 18px rgba(240,84,54,.22)}
+  h1 .grad{text-shadow:none;filter:drop-shadow(0 0 14px rgba(240,84,54,.35))}
+  [data-mode=light] h1 .grad{filter:none}
   h1 .ch{display:inline-block;text-align:center;white-space:pre}
-  h1 .ch.rolling{font-family:"JetBrains Mono",monospace;font-weight:500;opacity:.7}
-  h1 .grad .ch.rolling{-webkit-text-fill-color:var(--g1)}
-  h1 .ch.glitch{font-family:"JetBrains Mono",monospace;font-weight:500;-webkit-text-fill-color:var(--g2)}
-  h1.static{animation:jit .09s steps(2) 4}
-  h1.static .ch{text-shadow:2px 0 color-mix(in srgb,var(--g2) 60%,transparent),-2px 0 color-mix(in srgb,var(--g1) 60%,transparent)}
-  @keyframes jit{0%{transform:translate(0,0)}50%{transform:translate(1.5px,-1px)}100%{transform:translate(-1px,1px)}}
+  h1 .ch.rolling{color:var(--acc);-webkit-text-fill-color:var(--acc)}
+  h1 .ch.lock{animation:lock .35s ease-out}
+  @keyframes lock{0%{transform:translateY(-.06em) scale(1.08)}100%{transform:none}}
+  h1 .ch.glitch{-webkit-text-fill-color:var(--g1);color:var(--g1)}
+  h1::before,h1::after{content:attr(data-text);position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none;text-shadow:none}
+  h1.static{animation:shake .42s steps(1) infinite}
+  h1.static::before{opacity:.9;color:var(--g1);animation:sliceA .42s steps(1) infinite}
+  h1.static::after{opacity:.8;color:#5ec8ff;animation:sliceB .42s steps(1) infinite}
+  [data-mode=light] h1.static::after{color:#1e8fd0}
+  @keyframes sliceA{0%{clip-path:inset(8% 0 72%);transform:translateX(-7px)}20%{clip-path:inset(55% 0 22%);transform:translateX(6px)}40%{clip-path:inset(30% 0 48%);transform:translateX(-4px)}60%{clip-path:inset(80% 0 4%);transform:translateX(8px)}80%{clip-path:inset(16% 0 62%);transform:translateX(-6px)}100%{clip-path:inset(44% 0 36%);transform:translateX(4px)}}
+  @keyframes sliceB{0%{clip-path:inset(62% 0 18%);transform:translateX(6px)}20%{clip-path:inset(12% 0 70%);transform:translateX(-8px)}40%{clip-path:inset(70% 0 10%);transform:translateX(5px)}60%{clip-path:inset(24% 0 56%);transform:translateX(-5px)}80%{clip-path:inset(48% 0 30%);transform:translateX(7px)}100%{clip-path:inset(5% 0 80%);transform:translateX(-4px)}}
+  @keyframes shake{0%{transform:none;opacity:1}25%{transform:translate(2px,-1px) skewX(-4deg);opacity:.85}50%{transform:translate(-3px,1px);opacity:1}75%{transform:translate(1px,0) skewX(3deg);opacity:.7}}
 
   /* rotating word: the box glides between measured word widths, text decodes inside it */
   .hl{white-space:nowrap;vertical-align:bottom;overflow:hidden;text-align:left;transition:width .45s cubic-bezier(.2,.7,.2,1)}
@@ -166,7 +205,7 @@
   .replay:hover{color:var(--ink);border-color:color-mix(in srgb,var(--g1) 55%,var(--line))}
 
   @media (max-width:900px){.links,.kbd{display:none}.tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.wire{display:none}h1{font-size:60px}.tag{font-size:30px}.pill{font-size:16px}}
-  @media (prefers-reduced-motion:reduce){html:not(.force-motion) :is(.glyph,.wire i,.cur,.kicker .dot,.live .dot,.foot .cue i){animation:none}html:not(.force-motion) #boot{display:none}}
+  @media (prefers-reduced-motion:reduce){html:not(.force-motion) :is(.glyph,.wire i,.cur,.kicker .dot,.live .dot,.foot .cue i,#boot .grant.on){animation:none}html:not(.force-motion) #boot .grant.on{opacity:1}html:not(.force-motion) #boot.done{filter:none}}
 
 
   /* ---------- LIVE section: real data fetched on load ---------- */
@@ -282,28 +321,170 @@
   .pause:focus-visible,.replay:focus-visible,.picker button:focus-visible,.tg:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
   .pause,.replay{min-height:36px;padding:6px 14px;box-sizing:border-box}
   .brand{padding:8px 4px;margin:-8px -4px}
-  h1.static .ch{text-shadow:1px 0 color-mix(in srgb,var(--g1) 45%,transparent),-1px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
+  body.embed #boot{display:none}
 
-  /* theme picker: visible in v2 so the palettes can be compared */
-  .picker{position:fixed;right:16px;bottom:16px;z-index:50;background:rgba(12,12,14,.92);color:#eee;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;font:12px Inter,sans-serif;display:grid;grid-template-columns:repeat(4,auto);gap:4px}
-  .picker i{width:14px!important;height:14px!important;border-radius:50%!important}
-  .picker button{all:unset;cursor:pointer;padding:6px 9px;border-radius:8px;display:flex;align-items:center;gap:6px}
-  .picker button.on{background:rgba(255,255,255,.16)}
-  .picker i{width:22px;height:10px;border-radius:5px;display:inline-block}
-  body.embed .picker,body.embed #boot{display:none}
+  /* ================= full-site sections: work, experience, skills, DSA, achievements, contact =================
+     Same system as the hero: Lora titles, Inter body, mono path labels, hairline cards, one orange gradient. */
+  .sec{position:relative;padding:88px 24px;border-top:1px solid var(--line)}
+  .sec .sec-k{gap:8px}
+  .sec .sec-k::before{content:"";width:18px;height:1px;background:var(--g1)}
+  .sec-sub a{color:var(--acc)}
+  .sec-h{text-wrap:balance}
+  /* reveal on scroll (only when JS runs and motion is allowed) */
+  html.js-intro .sec.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  html.js-intro .sec.rv.in{opacity:1;transform:none}
+
+  /* projects */
+  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .pj{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;transition:border-color .2s,transform .25s cubic-bezier(.2,.7,.2,1)}
+  .pj:hover{border-color:color-mix(in srgb,var(--g1) 60%,var(--line-2));transform:translateY(-2px)}
+  .pj .bar{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);font:500 11px "JetBrains Mono",monospace;color:var(--mu)}
+  .pj .bar s{width:6px;height:6px;border-radius:50%;background:var(--line-2);text-decoration:none}
+  .pj .bar s:first-child{background:var(--g1)}
+  .st-tag{margin-left:auto;font:600 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .st-tag.ok{color:#22c55e;border-color:color-mix(in srgb,#22c55e 40%,transparent)}
+  .pj-bd1{display:flex;flex-direction:column;flex:1;padding:16px}
+  .pj h3{font:700 21px/1.2 Lora,Georgia,serif;color:var(--ink);margin-bottom:8px}
+  .pj p{font-size:13.5px;line-height:1.6;color:var(--mu)}
+  .pj p b{color:var(--ink);font-weight:600}
+  .pj .lede{font-size:15px;color:var(--ink);margin-bottom:10px}
+  .metrics{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px}
+  .metrics b{display:block;font:700 22px/1.1 Lora,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+  .metrics span{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--mu)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .tags span{font:500 11px "JetBrains Mono",monospace;color:var(--mu);background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+  .pj-links{display:flex;gap:14px;margin-top:auto;padding-top:16px}
+  .pj-links a,.more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc);text-decoration:none}
+  .pj-links a:hover,.more:hover{text-decoration:underline;text-underline-offset:3px}
+  .pj.feat{grid-column:1/-1}
+  .pj.feat .pj-bd{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;padding:20px}
+  .pj.feat h3{font-size:30px}
+  .pj.feat .pj-txt{display:flex;flex-direction:column}
+  .term{margin:0;align-self:center;font:500 12.5px/1.85 "JetBrains Mono",monospace;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,#000);border:1px solid var(--line-2);border-radius:10px;padding:16px 18px;white-space:pre;overflow-x:auto}
+  [data-mode=light] .term{background:#16140f;color:#efece6}
+  .term .c{color:var(--g1)}.term .m{color:#8d8a83}.term .ok{color:#22c55e}.term .wr{color:#f59e0b}
+  .more{margin-top:22px}
+  .more.sm{margin-top:14px}
+
+  /* experience timeline */
+  .tl{list-style:none;position:relative;margin-top:8px}
+  .tl::before{content:"";position:absolute;left:150px;top:6px;bottom:6px;width:1px;background:var(--line-2)}
+  .tl>li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 36px;padding:0 0 34px;position:relative}
+  .tl>li::before{content:"";position:absolute;left:146px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--g1)}
+  .tl>li:first-child::before{background:var(--g1);box-shadow:0 0 0 4px color-mix(in srgb,var(--g1) 20%,transparent)}
+  .tl-when{font:500 12px/1.9 "JetBrains Mono",monospace;color:var(--mu);padding-right:24px}
+  .tl h3{font:700 22px/1.25 Lora,Georgia,serif;color:var(--ink)}
+  .tl h3 .at{font:500 15px Inter,sans-serif;color:var(--mu)}
+  .tl .org{font-size:14px;font-weight:600;color:var(--acc);margin-top:3px}
+  .tl ul{margin:10px 0 0 18px;color:var(--mu);font-size:14px;line-height:1.65}
+  .tl ul b{color:var(--ink);font-weight:600}
+
+  /* skills + courses */
+  .skgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .sk{background:var(--card);border:1px solid var(--line-2);border-radius:12px;padding:16px}
+  .sk h3{display:flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;color:var(--ink);margin-bottom:12px}
+  .sk h3 i{color:var(--g1);font-size:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:12.5px;font-weight:500;color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;transition:border-color .15s,color .15s}
+  .chips span:hover{border-color:var(--g1);color:var(--acc)}
+  .sub-h{font:700 24px Lora,Georgia,serif;color:var(--ink);margin:44px 0 14px}
+  .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+  .crs{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px dashed var(--line-2)}
+  .crs b{font-size:15px;font-weight:600;color:var(--ink)}
+  .crs span{font-size:13px;color:var(--mu)}
+
+  /* DSA */
+  .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .ring-row{position:relative;width:150px;height:150px;margin:4px auto 16px}
+  .ring{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:10}
+  .ring .rt{stroke:var(--line)}
+  .ring :is(.re,.rm,.rh){stroke-dasharray:var(--a) 100;stroke-dashoffset:var(--o);stroke-linecap:butt;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+  .ring .re{stroke:#22c55e}.ring .rm{stroke:#f59e0b}.ring .rh{stroke:#ef4444}
+  .dsa-wait .ring :is(.re,.rm,.rh){stroke-dasharray:0 100}
+  .ring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring-c b{font:700 34px/1 Lora,Georgia,serif;color:var(--ink)}
+  .ring-c span{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--mu);text-transform:uppercase;margin-top:4px}
+  .diff{display:grid;gap:10px}
+  .diff>div{display:grid;grid-template-columns:70px 40px minmax(0,1fr);align-items:center;gap:10px;font-size:13px}
+  .diff b{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+  .diff i{display:block;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+  .diff i::after,.topics i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:3px;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+  .dsa-wait :is(.diff,.topics) i::after{width:0}
+  .dl.e{color:#22c55e}.dl.m{color:#f59e0b}.dl.h{color:#ef4444}
+  .diff>div:nth-child(1) i::after{background:#22c55e}.diff>div:nth-child(2) i::after{background:#f59e0b}.diff>div:nth-child(3) i::after{background:#ef4444}
+  .topics{display:grid;gap:8px}
+  .topics>div{display:grid;grid-template-columns:140px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:12.5px;color:var(--mu)}
+  .topics i{display:block;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+  .topics i::after{background:var(--grad)}
+  .topics b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .badge{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px;border:1px solid var(--line-2);border-radius:10px}
+  .badge i{font-size:28px;color:var(--g1)}
+  .badge b{display:block;font-size:14px;color:var(--ink)}
+  .badge span{font-size:12px;color:var(--mu)}
+  a.lc-link{display:block;color:inherit;text-decoration:none}
+  a.lc-link:hover{border-color:var(--acc)}
+
+  /* achievements */
+  .band{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:32px;padding:28px;border:1px solid color-mix(in srgb,var(--g1) 45%,var(--line-2));border-radius:14px;
+     background:radial-gradient(600px 220px at 0% 50%,color-mix(in srgb,var(--g1) 14%,transparent),transparent 70%),var(--card)}
+  .band-n{font:700 clamp(44px,7vw,76px)/1 Lora,Georgia,serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+  .band h3{font:700 24px Lora,Georgia,serif;color:var(--ink);margin-bottom:6px}
+  .band p{font-size:14px;line-height:1.6;color:var(--mu)}
+  .ach{list-style:none;margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+  .ach li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:baseline;padding:16px 0;border-bottom:1px dashed var(--line-2)}
+  .ach .rk{font:600 12px "JetBrains Mono",monospace;color:var(--acc)}
+  .ach b{display:block;font-size:15px;color:var(--ink)}
+  .ach li span:not(.rk){font-size:13px;color:var(--mu)}
+
+  /* contact + footer */
+  .close{text-align:center;padding:110px 24px;overflow:hidden}
+  .close::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px 300px at 50% 100%,color-mix(in srgb,var(--g1) 16%,transparent),transparent 70%)}
+  .close .sec-wrap{position:relative}
+  .close .sec-k{justify-content:center}
+  .big-h{font-size:clamp(38px,6vw,64px);line-height:1.08}
+  .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:border-color .2s,transform .2s}
+  .btn:hover{border-color:var(--acc);transform:translateY(-2px)}
+  .btn.pri{background:var(--grad);color:var(--hl-tx);border-color:transparent}
+  .btn i{font-size:18px}
+  .foot-s{border-top:1px solid var(--line);padding:22px 24px;font-size:12.5px;color:var(--mu)}
+  .foot-s .sec-wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .foot-s a{color:var(--mu);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .foot-s a:hover{color:var(--ink)}
+
+  @media (max-width:900px){
+    .pgrid,.skgrid,.dgrid{grid-template-columns:minmax(0,1fr)}
+    .pj.feat .pj-bd{grid-template-columns:minmax(0,1fr)}
+    .courses,.ach{grid-template-columns:minmax(0,1fr)}
+    .band{grid-template-columns:minmax(0,1fr);gap:12px}
+    .tl::before{left:5px}.tl>li{grid-template-columns:minmax(0,1fr);padding-left:28px}.tl>li::before{left:1px}
+    .sec{padding:64px 20px}.sec-h{font-size:32px}
+  }
+  @media (min-width:901px) and (max-width:1100px){.pgrid,.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid .lc:last-child{grid-column:1/-1}}
+  @media (max-width:520px){.ach li{grid-template-columns:minmax(0,1fr);gap:4px}.topics>div{grid-template-columns:110px minmax(0,1fr) 30px}}
 </style>
 </head>
 <body>
-<div id="boot" aria-hidden="true"><div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div></div>
+<div id="boot" aria-hidden="true">
+  <div class="term">
+    <div class="hd"><span><b>●</b>&nbsp; PORTFOLIO.ENC</span><span>ML-KEM-768 · AES-256-GCM</span></div>
+    <div class="log" id="bootlog"></div>
+    <div class="cipher" id="cipher"></div>
+    <div class="meta"><span id="bootblk">BLOCKS 000/128</span><span id="bootpct">0%</span></div>
+    <div class="bar"><i id="bootbar"></i></div>
+    <div class="grant" id="grant">ACCESS GRANTED</div>
+    <div class="hint">CLICK OR PRESS ANY KEY TO SKIP</div>
+  </div>
+</div>
 
 <a class="skip" href="#top">Skip to content</a>
 <header>
 <nav aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top" style="text-decoration:none" translate="no">Aditya Onam <span class="p">~/main</span></a>
-    <div class="links"><a href="#tracks">Work</a><a href="#live-sec">Live</a><a href="https://github.com/AdityaOnam" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/aditya-onam/" rel="noopener">LinkedIn</a><a href="mailto:adityaonam23@gmail.com">Email</a></div>
+    <div class="links"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#dsa">DSA</a><a href="#achievements">Achievements</a><a href="#contact">Contact</a></div>
     <div style="display:flex;gap:8px">
-      <button class="kbd tg" id="ic" aria-pressed="false" title="Show tool logos in their original colours"><i class="ti ti-palette" aria-hidden="true"></i><span>Icons: mono</span></button>
       <button class="kbd tg" id="mode" aria-label="Switch between light and dark"><i class="ti ti-sun" aria-hidden="true"></i></button>
     </div>
   </div>
@@ -317,7 +498,7 @@
   <div class="glyphs" id="glyphs"></div>
   <div class="inner">
     <div class="kicker st"><span class="dot"></span><span><span class="c">$</span> WHOAMI &nbsp;·&nbsp; TL;DR</span></div>
-    <h1 id="name">Aditya <span class="grad">Onam</span></h1>
+    <h1 id="name" data-text="Aditya Onam">Aditya <span class="grad">Onam</span></h1>
     <div class="beats">
       <div class="pill st"><span class="tagc">B.TECH '27</span>Mathematics &amp; Computing at <span class="grad">IIT Patna</span></div>
       <div class="tag st">Shipping software that<span class="hl" id="hw">scales.</span><span class="cur"></span></div>
@@ -334,10 +515,10 @@
     </div>
 
     <div class="stats st" id="stats">
-      <a class="stat" href="https://github.com/AdityaOnam?tab=repositories" rel="noopener"><b data-v="7">7</b><span>PROJECTS</span></a>
+      <a class="stat" href="#work"><b data-v="10">10</b><span>PROJECTS</span></a>
       <a class="stat" href="https://github.com/AdityaOnam/ledgerlens/tree/main/tests" rel="noopener"><b data-v="550" data-s="+">550+</b><span>TESTS WRITTEN</span></a>
-      <a class="stat" href="https://codeforces.com/profile/adityaonam" rel="noopener"><b data-v="800" data-s="+">800+</b><span>PROBLEMS SOLVED</span></a>
-      <a class="stat" href="https://github.com/AdityaOnam" rel="noopener"><b data-v="335" id="st-contrib">335</b><span>CONTRIBUTIONS</span></a>
+      <a class="stat" href="#dsa"><b data-v="379">379</b><span>LEETCODE SOLVED</span></a>
+      <a class="stat" href="https://github.com/AdityaOnam" rel="noopener"><b data-v="373" id="st-contrib">373</b><span>CONTRIBUTIONS</span></a>
     </div>
 
   </div>
@@ -351,14 +532,14 @@
   <div class="sec-wrap">
     <div class="sec-k"><span class="dot"></span>LIVE &nbsp;&middot;&nbsp; PULLED ON PAGE LOAD</div>
     <h2 class="sec-h">What I&rsquo;m shipping, <span class="grad">right now</span></h2>
-    <div class="sec-sub">Real numbers from GitHub and Codeforces, fetched when you opened this page.</div>
+    <div class="sec-sub">Real numbers from GitHub, fetched when you opened this page.</div>
 
     <div class="lgrid">
       <div class="lc w2">
         <div class="bar"><s></s><s></s><s></s>&nbsp;GITHUB ACTIVITY<span class="src"><i id="src-gh"></i>github</span></div>
         <div class="bd">
           <div class="row">
-            <div><div class="big" id="gh-total">335</div><div class="lbl">CONTRIBUTIONS &middot; 12 MO</div></div>
+            <div><div class="big" id="gh-total">373</div><div class="lbl">CONTRIBUTIONS &middot; 12 MO</div></div>
             <div><div class="big" id="gh-active">9</div><div class="lbl">ACTIVE DAYS &middot; 30 D</div></div>
             <div><div class="big" id="gh-best">37</div><div class="lbl">BEST DAY</div></div>
           </div>
@@ -377,39 +558,295 @@
         </div>
       </div>
 
-      <div class="lc">
+      <div class="lc w2">
         <div class="bar"><s></s><s></s><s></s>&nbsp;RECENT PUSHES<span class="src"><i id="src-rp"></i>github</span></div>
         <div class="bd"><ul class="feed" id="feed"><li><a href="https://github.com/AdityaOnam?tab=repositories" style="color:inherit">See all repositories on GitHub</a></li></ul></div>
       </div>
 
-      <div class="lc">
-        <div class="bar"><s></s><s></s><s></s>&nbsp;CODEFORCES<span class="src"><i id="src-cf"></i>codeforces</span></div>
+      <a class="lc lc-link" href="#dsa">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;LEETCODE<span class="src"><i class="stale"></i>snapshot · 2 dec 2026</span></div>
         <div class="bd">
           <div class="row">
-            <div><div class="big" id="cf-rating">1104</div><div class="lbl">RATING</div></div>
-            <div><div class="big" id="cf-max">1204</div><div class="lbl">PEAK</div></div>
+            <div><div class="big">379</div><div class="lbl">SOLVED</div></div>
+            <div><div class="big">39</div><div class="lbl">HARD</div></div>
           </div>
-          <svg class="spark" id="cf-spark" viewBox="0 0 300 46" preserveAspectRatio="none"></svg>
-          <div class="lbl" id="cf-rank" style="margin-top:4px">&nbsp;</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:12px;line-height:1.5">LeetCode blocks browser requests, so these are taken from the profile, not fetched live. Full breakdown below.</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- =================== SELECTED WORK =================== -->
+<section class="sec" id="work">
+  <div class="sec-wrap">
+    <div class="sec-k">PROJECTS</div>
+    <h2 class="sec-h">Selected <span class="grad">work</span></h2>
+    <p class="sec-sub">Every project is public on GitHub. The numbers come from each project's own tests, scorers or leaderboards.</p>
+
+    <div class="pgrid">
+      <article class="pj feat">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;agents/ledgerlens<span class="st-tag ok">in progress</span></div>
+        <div class="pj-bd">
+          <div class="pj-txt">
+            <h3>Ledgerlens</h3>
+            <p class="lede">Finds the money leaking out of SaaS and cloud bills. It reads contracts, order forms, emails and invoices, and flags every line that disagrees with what was agreed, quoting the exact line that proves it.</p>
+            <p>Design rule: <b>the model reads, the code decides.</b> Documents become typed facts, each with a verbatim quote and its source; deterministic Python prices every line and applies the contract's rules. Catches overpriced seats, uplift over the cap, billing after cancellation, duplicate charges and missing SLA credits.</p>
+            <div class="tags"><span>Python</span><span>LLM extraction</span><span>FinOps</span><span>CI</span></div>
+            <div class="pj-links"><a href="https://github.com/AdityaOnam/ledgerlens" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+          </div>
+          <pre class="term" aria-label="Example Ledgerlens run"><span class="c">$</span> ledgerlens audit ./mailbox --mode supervised
+<span class="m">reading agreements, invoices, statements…</span>
+<span class="ok">✓</span> facts carry a verbatim quote and source
+<span class="wr">!</span> price_over_contract  <span class="m">→ human review</span>
+<span class="wr">!</span> seats_over_licensed  <span class="m">→ recommend</span>
+<span class="wr">!</span> uplift_over_cap      <span class="m">→ recommend</span>
+<span class="ok">✓</span> report.json · report.md</pre>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;retrieval/amazon-ml<span class="st-tag">top 100</span></div>
+        <div class="pj-bd1">
+          <h3>Amazon ML Challenge 2026</h3>
+          <p>Business entity resolution across US, India and France records, as team lead of Team 01BIT. Meta-blocking pruned 144.3M candidate pairs to 10.0M with no F0.5 lost; fine-tuned cross-encoder rerankers and LightGBM stacking scored the rest.</p>
+          <div class="metrics"><div><b>0.99180</b><span>held-out macro F0.5</span></div><div><b>0.989635</b><span>public leaderboard</span></div><div><b>14.4×</b><span>fewer pairs</span></div></div>
+          <div class="tags"><span>PyTorch</span><span>Cross-encoders</span><span>LightGBM</span><span>Entity resolution</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/Amazon-ML-Challenge" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;research/qssm<span class="st-tag">under review</span></div>
+        <div class="pj-bd1">
+          <h3>QSSM · free-water MRI</h3>
+          <p>A Mamba-style selective-scan encoder for free-water estimation in diffusion MRI that models the signal across gradient directions (q-space) as well as across the image. Builds on RDT-Net, a ViT + reaction–diffusion PDE network. Manuscript targeted at IEEE TMI.</p>
+          <div class="metrics"><div><b>−18.9%</b><span>parameters vs RDT-Net</span></div><div><b>−12.2%</b><span>FLOPs</span></div></div>
+          <div class="tags"><span>PyTorch</span><span>State-space models</span><span>Medical imaging</span><span>SLURM</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/ResearchWork" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;agents/medipilot<span class="st-tag">accenture r2</span></div>
+        <div class="pj-bd1">
+          <h3>MediPilot</h3>
+          <p>An emergency-triage assistant that listens to the doctor, scores patient risk in real time and explains why. Built on one strict rule: it may raise a waiting patient's priority on its own, but never lower it below a human-assigned level. All data is synthetic.</p>
+          <div class="tags"><span>FastAPI</span><span>Next.js</span><span>Speech-to-text</span><span>Conformal prediction</span><span>Ollama</span></div>
+          <div class="pj-links"><a href="https://medi-pilot-beta.vercel.app/" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i>Live demo</a><a href="https://github.com/AdityaOnam/MediPilot" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;backend/resume-ranker<span class="st-tag ok">live</span></div>
+        <div class="pj-bd1">
+          <h3>Resume Ranker</h3>
+          <p>Parses resumes, scores them against ATS heuristics and ranks candidates against each company's hiring criteria: a fast bi-encoder pre-filter, then a cross-encoder rerank, with Groq-hosted LLM extraction. Migrated from Node/Mongo to FastAPI + Supabase and deployed on AWS EC2.</p>
+          <div class="tags"><span>FastAPI</span><span>Supabase</span><span>Sentence-Transformers</span><span>Docker</span><span>AWS EC2</span></div>
+          <div class="pj-links"><a href="https://resume-ranking-system-psi.vercel.app/" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i>Live</a><a href="https://github.com/AdityaOnam/resume_ranking_system" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;systems/onamvpn<span class="st-tag">457 tests</span></div>
+        <div class="pj-bd1">
+          <h3>OnamVPN</h3>
+          <p>A WireGuard VPN client plus eight labs that rebuild what it depends on: a packet dissector, an encrypted tunnel with its own handshake and replay window, ARQ under TCP Reno, a DNS stack from the RFC byte layout, and races and deadlocks shown by running broken code.</p>
+          <div class="tags"><span>Python</span><span>PySide6</span><span>Networking</span><span>Cryptography</span><span>OS</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/Virtual-Private-Netwok-Prototype" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;agents/ai-readiness<span class="st-tag">adobe r3</span></div>
+        <div class="pj-bd1">
+          <h3>Brand AI-Readiness Audit</h3>
+          <p>A read-only agent-skill marketplace: give it a URL and it explains why AI assistants can't find the brand and why visitors don't stay, as one evidence-backed JSON report. Five composable skills, 32 checks, under five minutes a run.</p>
+          <div class="tags"><span>Agent skills</span><span>Python stdlib</span><span>SEO</span><span>Accessibility</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/MarketPlace_Agentic_AI" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;research/rl-model</div>
+        <div class="pj-bd1">
+          <h3>RL free-water reconstruction</h3>
+          <p>Physics-informed diffusion-MRI reconstruction that uses PPO to steer iterative denoising, with a Vision Transformer backbone and tissue-adaptive PDE refinement, for robust free-water and ICVF estimates under extreme noise.</p>
+          <div class="tags"><span>PPO</span><span>ViT</span><span>PDE</span><span>PyTorch</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/RL_Model-" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;ml/jee-percentile<span class="st-tag">13 tests</span></div>
+        <div class="pj-bd1">
+          <h3>JEE Main percentile predictor</h3>
+          <p>Predicts a percentile from raw marks and how hard the shift was, using real shift-wise data: Normal-CDF fingerprints, a ridge cutoff ensemble and isotonic regression, validated leave-one-shift-out with calibrated error bands.</p>
+          <div class="tags"><span>scikit-learn</span><span>Statistics</span><span>Isotonic regression</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/jee-percentile-predictor" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Code</a></div>
+        </div>
+      </article>
+
+      <article class="pj">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;mobile/twapp</div>
+        <div class="pj-bd1">
+          <h3>TWApp · NSS app</h3>
+          <p>A role-based Android app for NSS operations at the university: attendance, event scheduling, group and direct messaging with file sharing, a smart calendar and an instruction-based chatbot.</p>
+          <div class="tags"><span>Kotlin</span><span>Firebase</span><span>Android</span></div>
+          <div class="pj-links"><a href="https://github.com/AdityaOnam/TWApp" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>Showcase</a></div>
+        </div>
+      </article>
+    </div>
+    <a class="more" href="https://github.com/AdityaOnam?tab=repositories" rel="noopener">All repositories on GitHub <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</section>
+
+<!-- =================== EXPERIENCE + EDUCATION =================== -->
+<section class="sec" id="experience">
+  <div class="sec-wrap">
+    <div class="sec-k">EXPERIENCE &amp; EDUCATION</div>
+    <h2 class="sec-h">Where I&rsquo;ve <span class="grad">worked</span></h2>
+    <ol class="tl">
+      <li>
+        <div class="tl-when">May 2026 – present</div>
+        <div class="tl-what">
+          <h3>Systems &amp; AI Research Intern <span class="at">· Medical Image Processing</span></h3>
+          <div class="org">Indian Institute of Technology Patna</div>
+          <ul>
+            <li>Built <b>QSSM</b>, a state-space encoder for free-water estimation in diffusion MRI: 509K → 413K parameters (−18.9%) and −12.2% FLOPs versus RDT-Net.</li>
+            <li>Worked on <b>RDT-Net</b>, a hybrid Vision Transformer + reaction–diffusion PDE framework for noise-robust free-water quantification.</li>
+            <li>Ran training, evaluation, tractography and statistics pipelines on an HPC cluster with SLURM. Manuscript under review, targeted at IEEE TMI.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="tl-when">2026</div>
+        <div class="tl-what">
+          <h3>Amazon ML Summer School</h3>
+          <div class="org">Amazon · selected programme</div>
+          <ul><li>One of 3,000 selected from more than 134,000 applicants (top 2.2%).</li></ul>
+        </div>
+      </li>
+      <li>
+        <div class="tl-when">2023 – 2027</div>
+        <div class="tl-what">
+          <h3>B.Tech, Mathematics &amp; Computing</h3>
+          <div class="org">Indian Institute of Technology Patna</div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- =================== SKILLS + COURSES =================== -->
+<section class="sec" id="skills">
+  <div class="sec-wrap">
+    <div class="sec-k">SKILLS &amp; COURSEWORK</div>
+    <h2 class="sec-h">Tools I <span class="grad">reach for</span></h2>
+    <div class="skgrid">
+      <div class="sk"><h3><i class="ti ti-code" aria-hidden="true"></i>Languages</h3><div class="chips"><span>Python</span><span>C++</span><span>C</span><span>SQL</span><span>Kotlin</span></div></div>
+      <div class="sk"><h3><i class="ti ti-brain" aria-hidden="true"></i>Machine learning</h3><div class="chips"><span>PyTorch</span><span>scikit-learn</span><span>LightGBM</span><span>Sentence-Transformers</span><span>Cross-encoders</span><span>spaCy</span><span>Vision Transformers</span><span>State-space models</span><span>PPO / RL</span><span>Conformal prediction</span></div></div>
+      <div class="sk"><h3><i class="ti ti-robot" aria-hidden="true"></i>LLMs &amp; agents</h3><div class="chips"><span>Claude API</span><span>Groq</span><span>Ollama</span><span>Agent skills</span><span>Structured extraction</span><span>Speech-to-text</span></div></div>
+      <div class="sk"><h3><i class="ti ti-server" aria-hidden="true"></i>Backend &amp; cloud</h3><div class="chips"><span>FastAPI</span><span>PostgreSQL</span><span>Supabase</span><span>Docker</span><span>AWS EC2</span><span>Firebase</span><span>Vercel</span></div></div>
+      <div class="sk"><h3><i class="ti ti-terminal-2" aria-hidden="true"></i>Systems &amp; tools</h3><div class="chips"><span>Linux</span><span>SLURM / HPC</span><span>Git</span><span>GitHub Actions</span><span>WireGuard</span><span>PySide6</span></div></div>
+      <div class="sk"><h3><i class="ti ti-layout" aria-hidden="true"></i>Frontend</h3><div class="chips"><span>React</span><span>Next.js</span><span>HTML / CSS / JS</span></div></div>
+    </div>
+
+    <h3 class="sub-h" id="courses">Coursework</h3>
+    <div class="courses">
+      <div class="crs"><b>Computer Networks</b><span>Built OnamVPN's networking labs: packet dissection, tunnelling, ARQ and TCP Reno, DNS</span></div>
+      <div class="crs"><b>Operating Systems</b><span>Concurrency lab: races and deadlock, shown by running the broken code</span></div>
+      <div class="crs"><b>Data Structures &amp; Algorithms</b><span>379 LeetCode problems, almost all in C++</span></div>
+      <div class="crs"><b>Machine Learning &amp; Deep Learning</b><span>Research internship, Amazon ML Summer School 2026</span></div>
+      <div class="crs"><b>Probability &amp; Statistics</b><span>Applied in the JEE percentile model: ridge, isotonic regression, calibrated intervals</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== DSA · LEETCODE =================== -->
+<section class="sec" id="dsa">
+  <div class="sec-wrap">
+    <div class="sec-k">DSA · LEETCODE</div>
+    <h2 class="sec-h"><span class="grad">379</span> problems solved</h2>
+    <p class="sec-sub">All of it on LeetCode, 371 of them in C++. Snapshot of <a href="https://leetcode.com/u/adityaonam/" rel="noopener">leetcode.com/u/adityaonam</a>, 2 December 2026.</p>
+    <div class="dgrid">
+      <div class="lc dsa-main">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;BY DIFFICULTY</div>
+        <div class="bd">
+          <div class="ring-row">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="rt"/><circle cx="60" cy="60" r="50" class="re" pathLength="100" style="--a:32.5;--o:0"/><circle cx="60" cy="60" r="50" class="rm" pathLength="100" style="--a:57.3;--o:-32.5"/><circle cx="60" cy="60" r="50" class="rh" pathLength="100" style="--a:10.2;--o:-89.8"/></svg>
+            <div class="ring-c"><b>379</b><span>solved</span></div>
+          </div>
+          <div class="diff">
+            <div><span class="dl e">Easy</span><b>123</b><i style="--w:32.5%"></i></div>
+            <div><span class="dl m">Medium</span><b>217</b><i style="--w:57.3%"></i></div>
+            <div><span class="dl h">Hard</span><b>39</b><i style="--w:10.3%"></i></div>
+          </div>
         </div>
       </div>
-
       <div class="lc">
-        <div class="bar"><s></s><s></s><s></s>&nbsp;LEETCODE<span class="src"><i class="stale"></i>daily sync</span></div>
+        <div class="bar"><s></s><s></s><s></s>&nbsp;TOP TOPICS</div>
+        <div class="bd topics">
+          <div><span>Array</span><i style="--w:100%"></i><b>192</b></div>
+          <div><span>String</span><i style="--w:46.4%"></i><b>89</b></div>
+          <div><span>Math</span><i style="--w:40.6%"></i><b>78</b></div>
+          <div><span>Hash Table</span><i style="--w:38.5%"></i><b>74</b></div>
+          <div><span>Dynamic Programming</span><i style="--w:35.9%"></i><b>69</b></div>
+          <div><span>Two Pointers</span><i style="--w:28.1%"></i><b>54</b></div>
+          <div><span>Sorting</span><i style="--w:27.6%"></i><b>53</b></div>
+          <div><span>Depth-First Search</span><i style="--w:25%"></i><b>48</b></div>
+          <div><span>Breadth-First Search</span><i style="--w:21.4%"></i><b>41</b></div>
+          <div><span>Union-Find</span><i style="--w:12%"></i><b>23</b></div>
+        </div>
+      </div>
+      <div class="lc">
+        <div class="bar"><s></s><s></s><s></s>&nbsp;PROFILE</div>
         <div class="bd">
-          <div class="row">
-            <div><div class="big">369</div><div class="lbl">SOLVED</div></div>
-            <div><div class="big">800+</div><div class="lbl">ALL PLATFORMS</div></div>
-          </div>
-          <div style="font-size:12px;color:var(--mu);margin-top:12px;line-height:1.5">LeetCode blocks browser requests, so this number is refreshed once a day by a GitHub Action instead of on page load.</div>
+          <div class="row"><div><div class="big">371</div><div class="lbl">IN C++</div></div><div><div class="big">87</div><div class="lbl">ACTIVE DAYS</div></div></div>
+          <div class="badge"><i class="ti ti-award" aria-hidden="true"></i><div><b>50 Days Badge 2026</b><span>earned 29 Aug 2026</span></div></div>
+          <a class="more sm" href="https://leetcode.com/u/adityaonam/" rel="noopener">Open LeetCode profile <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- =================== ACHIEVEMENTS =================== -->
+<section class="sec" id="achievements">
+  <div class="sec-wrap">
+    <div class="sec-k">RECOGNITION</div>
+    <h2 class="sec-h">Competitions &amp; <span class="grad">selections</span></h2>
+    <div class="band">
+      <div class="band-n">Top&nbsp;100</div>
+      <div><h3>Amazon ML Challenge 2026</h3><p>Out of more than 10,000 teams. A cascade that cut 144.3 million candidate pairs to 10 million and scored them with LightGBM and fine-tuned cross-encoders, cross-fitted so validation gains carried to the leaderboard.</p></div>
+    </div>
+    <ul class="ach">
+      <li><span class="rk">Top 2.2%</span><div><b>Amazon ML Summer School 2026</b><span>3,000 selected from 134,000+ applicants</span></div></li>
+      <li><span class="rk">Quarter-finalist</span><div><b>Adobe University Hackathon 2026</b><span>Brand AI-Readiness Audit · Round 3: 614 of 3,00,000+ teams</span></div></li>
+      <li><span class="rk">Semi-finalist</span><div><b>Flipkart GRiD 8.0</b><span>&ldquo;Prompt the Future&rdquo;</span></div></li>
+      <li><span class="rk">Round 2</span><div><b>Accenture Innovation Challenge 2026</b><span>MediPilot · 1,000 of 5,000 teams advanced</span></div></li>
+      <li><span class="rk">50 Days</span><div><b>LeetCode 50 Days Badge 2026</b><span>379 problems solved, 39 of them hard</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- =================== CONTACT =================== -->
+<section class="sec close" id="contact">
+  <div class="sec-wrap">
+    <div class="sec-k">CONTACT</div>
+    <h2 class="sec-h big-h">Let&rsquo;s build what&rsquo;s <span class="grad">next</span>.</h2>
+    <p class="sec-sub">Open to software engineering and ML internships and roles. The fastest way to reach me is email.</p>
+    <div class="cta">
+      <a class="btn pri" href="mailto:adityaonam23@gmail.com"><i class="ti ti-mail" aria-hidden="true"></i>adityaonam23@gmail.com</a>
+      <a class="btn" href="https://www.linkedin.com/in/aditya-onam/" rel="noopener"><i class="ti ti-brand-linkedin" aria-hidden="true"></i>LinkedIn</a>
+      <a class="btn" href="https://github.com/AdityaOnam" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>GitHub</a>
+      <a class="btn" href="https://leetcode.com/u/adityaonam/" rel="noopener"><i class="ti ti-code" aria-hidden="true"></i>LeetCode</a>
+    </div>
+  </div>
+</section>
+
 </main>
-<div class="picker" id="picker" aria-label="Palettes (comparison only)"></div>
+<footer class="foot-s"><div class="sec-wrap"><span>© 2026 Aditya Onam · IIT Patna</span><a href="#top">Back to top <i class="ti ti-arrow-up" aria-hidden="true"></i></a></div></footer>
 
 <script>
   const q = new URLSearchParams(location.search);
@@ -420,31 +857,82 @@
   const calm = embed || (matchMedia("(prefers-reduced-motion: reduce)").matches && !forceMotion);
   if (embed) document.body.classList.add("embed");
 
-  /* ---------- theme (default: pure black) ---------- */
-  // Final pair: M2 Midnight ink (default) <-> A2 Azure mist.
+  /* ---------- theme: Studio orange, dark (O1) <-> cream (O1L) ---------- */
   const keep = ["O1", "O1L"]; THEMES.splice(0, THEMES.length, ...THEMES.filter(t => keep.includes(t.id)));
   let idx = Math.max(0, THEMES.findIndex(t => t.id === (q.get("t") || localStorage.getItem("theme-v2") || "O1")));
   const set = i => { idx = i; applyTheme(THEMES[i]); localStorage.setItem("theme-v2", THEMES[i].id);
-    const mi = document.querySelector("#mode i"); if (mi) mi.className = "ti " + (THEMES[i].mode === "light" ? "ti-moon" : "ti-sun");
-    document.querySelectorAll(".picker button").forEach((b, j) => b.classList.toggle("on", j === i)); };
-  document.getElementById("picker").innerHTML = THEMES.map((t, i) =>
-    `<button data-i="${i}" title="${t.name}: ${t.note}"><i style="background:${t.acc}"></i>${t.name}</button>`).join("");
-  document.querySelectorAll(".picker button").forEach(b => b.onclick = () => set(+b.dataset.i));
+    const mi = document.querySelector("#mode i"); if (mi) mi.className = "ti " + (THEMES[i].mode === "light" ? "ti-moon" : "ti-sun"); };
   document.getElementById("mode").onclick = () => set(THEMES.findIndex(t => t.id === THEMES[idx].pair));
   set(idx);
 
-  /* ---------- boot sequence (once per session) ---------- */
+  /* ---------- optional terminal decryption screen (?boot=on; click or any key skips) ----------
+     Off by default: the hero itself is the opening, as on byungkwanlee.github.io. */
   const boot = document.getElementById("boot");
-  if (!embed && !calm && !sessionStorage.getItem("booted")) {
-    const lines = ["[ ok ] mounting ~/aditya-onam", "[ ok ] building ledgerlens, medipilot, ranker", "[ ok ] running 550+ tests", "[ ok ] fetching github telemetry", "> ready."];
-    const log = document.getElementById("bootlog"); let i = 0;
-    requestAnimationFrame(() => document.getElementById("bootbar").style.width = "100%");
-    const step = setInterval(() => {
-      log.innerHTML += lines[i].replace("[ ok ]", '<span class="ok">[ ok ]</span>') + "\n";
-      if (++i === lines.length) { clearInterval(step); setTimeout(() => { boot.classList.add("done"); sessionStorage.setItem("booted", 1); }, 260); }
-    }, 170);
-    boot.onclick = () => boot.classList.add("done");
-  } else boot.classList.add("done");
+  const bootDone = new Promise(resolve => {
+    if (embed || q.get("boot") !== "on") { boot.classList.add("done"); return resolve(); }
+    const $b = id => document.getElementById(id);
+    const log = $b("bootlog"), cipher = $b("cipher"), bar = $b("bootbar"), pct = $b("bootpct"), blk = $b("bootblk"), grant = $b("grant");
+    const HEX = "0123456789abcdef", PAD = 9, COLS = 28;
+    const ROWS = [["SUBJECT", "ADITYA ONAM"], ["ROLE", "SOFTWARE · AGENTIC AI · ML"], ["BASE", "IIT PATNA · B.TECH M&C '27"], ["STATUS", "BUILDING LEDGERLENS"]];
+    const LOG = ['<span class="cmd">$ decrypt portfolio.enc --key ~/.keys/visitor</span>',
+      '<span class="ok">[ ok ]</span> key encapsulation · ML-KEM-768',
+      '<span class="ok">[ ok ]</span> session key derived · HKDF-SHA256'];
+    const hex = () => HEX[Math.floor(Math.random() * 16)];
+
+    // one span per character; each cell knows its plaintext and when it unlocks
+    const cells = [];
+    cipher.innerHTML = "";
+    ROWS.forEach(([k, v], r) => {
+      const line = document.createElement("div");
+      const key = document.createElement("span"); key.className = "k"; key.textContent = k.padEnd(PAD); line.appendChild(key);
+      [...v.padEnd(COLS)].forEach((ch, i) => { const s = document.createElement("span"); s.className = "x"; s.textContent = hex(); line.appendChild(s);
+        cells.push({ s, ch, at: r * 230 + i * 20 + Math.random() * 140, open: false }); });
+      cipher.appendChild(line);
+    });
+    const total = cells.length, BLOCKS = 128;
+    const progress = n => { const f = n / total; bar.style.width = (f * 100).toFixed(1) + "%"; pct.textContent = Math.round(f * 100) + "%";
+      blk.textContent = "BLOCKS " + String(Math.round(f * BLOCKS)).padStart(3, "0") + "/" + BLOCKS; };
+    const unlock = c => { c.open = true; c.s.className = "p hot"; c.s.textContent = c.ch; setTimeout(() => c.s.className = "p", 160); };
+
+    let finished = false, timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const finish = (fast) => {
+      if (finished) return; finished = true; timers.forEach(clearTimeout);
+      log.innerHTML = LOG.join("\n") + '\n<span class="ok">[ ok ]</span> auth tag verified · integrity intact';
+      cipher.classList.add("on"); cells.forEach(c => { c.open = true; c.s.className = "p"; c.s.textContent = c.ch; }); progress(total);
+      grant.classList.add("on");
+      setTimeout(() => { boot.classList.add("done"); resolve(); }, fast ? 120 : 520);
+      removeEventListener("keydown", skip);
+    };
+    const skip = () => finish(true);
+    boot.addEventListener("click", skip); addEventListener("keydown", skip);
+
+    if (calm) { finish(false); return; }               // reduced motion: show the decrypted result, no scrambling
+
+    // 1 key-exchange log
+    LOG.forEach((l, i) => later(() => { log.innerHTML += (i ? "\n" : "") + l; }, 60 + i * 190));
+    // 2 ciphertext churns, then resolves left to right, row by row
+    later(() => {
+      cipher.classList.add("on");
+      const t0 = performance.now(); let last = 0;
+      const tick = now => {
+        if (finished) return;
+        const t = now - t0; let open = 0;
+        const churn = now - last > 45; if (churn) last = now;
+        for (const c of cells) {
+          if (c.open) { open++; continue; }
+          if (t >= c.at) { unlock(c); open++; } else if (churn) c.s.textContent = hex();
+        }
+        progress(open);
+        if (open < total) requestAnimationFrame(tick);
+        else later(() => {
+          log.innerHTML += '\n<span class="ok">[ ok ]</span> auth tag verified · integrity intact';
+          later(() => finish(false), 220);
+        }, 120);
+      };
+      requestAnimationFrame(tick);
+    }, 640);
+  });
 
   /* ---------- floating tool marks (monochrome, tinted by the theme gradient) ---------- */
   // [simple-icons slug (mono), devicon path (colour), invert-on-dark]
@@ -465,12 +953,8 @@
     d.style.animationDelay = (-i * 1.3) + "s"; d.style.animationDuration = (16 + (i % 5) * 3) + "s";
     gl.appendChild(d); });
 
-  /* ---------- icon colour mode ---------- */
-  const ic = document.getElementById("ic");
-  const setIcons = on => { document.body.classList.toggle("icons-color", on); ic.setAttribute("aria-pressed", on);
-    ic.querySelector("span").textContent = "Icons: " + (on ? "color" : "mono"); localStorage.setItem("icons", on ? "color" : "mono"); };
-  setIcons((q.get("icons") || localStorage.getItem("icons")) === "color");
-  ic.onclick = () => setIcons(!document.body.classList.contains("icons-color"));
+  /* tool marks always stay orange (theme gradient); the colour-logo mode was removed */
+  try { localStorage.removeItem("icons"); } catch (e) {}
 
   /* ---------- pause motion (anything looping past 5 s gets a control) ---------- */
   let paused = localStorage.getItem("motion-paused") === "1";
@@ -536,34 +1020,50 @@
   const nameCells = charSpans(nameEl);
   const pin = cells => cells.forEach(c => { c.style.width = ""; c.textContent = c.dataset.c; c.style.width = c.getBoundingClientRect().width + "px"; });
 
+  // The alphabet from A (or a) up to this letter; anything else lands as itself.
+  const alphaTo = ch => { const c = ch.charCodeAt(0), base = c >= 65 && c <= 90 ? 65 : c >= 97 && c <= 122 ? 97 : -1;
+    return base < 0 ? [ch] : Array.from({ length: c - base + 1 }, (_, k) => String.fromCharCode(base + k)); };
+
+  // Name opening: every letter starts at A and steps through the alphabet to its own letter, left to right.
   async function decodeName(alive) {
     pin(nameCells);
-    const t0 = performance.now(), STEP = 32, STAG = 48, SPIN = 9;
-    nameCells.forEach(c => { if (c.dataset.c.trim()) { c.textContent = rnd(CODE); c.classList.add("rolling"); } });
+    const STEP = 26, STAG = 55, t0 = performance.now();
+    const plans = nameCells.map((c, i) => ({ c, seq: alphaTo(c.dataset.c), at: i * STAG, done: !c.dataset.c.trim() }));
+    plans.forEach(p => { p.c.classList.remove("lock", "glitch"); if (!p.done) p.c.textContent = p.seq[0]; });
     while (alive()) {
       const t = performance.now() - t0; let left = 0;
-      nameCells.forEach((c, i) => {
-        if (!c.classList.contains("rolling")) return;
-        const k = Math.floor((t - i * STAG) / STEP);
-        if (k >= SPIN) { c.textContent = c.dataset.c; c.classList.remove("rolling"); }
-        else { if (k >= 0) c.textContent = rnd(CODE); left++; }
-      });
+      for (const p of plans) {
+        if (p.done) continue;
+        const k = Math.floor((t - p.at) / STEP);
+        if (k < 0) { left++; continue; }
+        if (k >= p.seq.length - 1) { p.c.textContent = p.c.dataset.c; p.c.classList.remove("rolling"); p.c.classList.add("lock"); p.done = true; }
+        else { p.c.textContent = p.seq[k]; p.c.classList.add("rolling"); left++; }
+      }
       if (!left) break;
       await sleep(STEP);
     }
+    if (!alive()) nameCells.forEach(c => { c.textContent = c.dataset.c; c.classList.remove("rolling"); });
   }
 
+  // Idle: a TV-static burst every few seconds (RGB-split slices over the name, a few letters flicker as katakana).
+  const MX = "ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789Z:=*+<>";
+  async function flicker(alive) {
+    const picks = nameCells.filter(c => /[A-Za-z]/.test(c.dataset.c)).sort(() => Math.random() - .5).slice(0, 4);
+    for (let f = 0; f < 9 && alive(); f++) { picks.forEach(c => { c.classList.add("glitch"); c.textContent = Math.random() < .3 ? c.dataset.c : rnd(MX); }); await sleep(45); }
+    picks.forEach(c => { c.textContent = c.dataset.c; c.classList.remove("glitch"); });
+  }
+  async function staticBurst(alive) {
+    nameEl.classList.add("static"); flicker(alive);
+    await sleep(420); nameEl.classList.remove("static");
+    await sleep(140); if (!alive()) return;
+    nameEl.classList.add("static"); await sleep(200); nameEl.classList.remove("static");
+  }
   async function glitchLoop(alive) {
-    const letters = nameCells.filter(c => /[A-Za-z]/.test(c.dataset.c));
-    await sleep(2400);
-    while (alive()) {
-      if (paused) { await sleep(600); continue; }
-      const picks = letters.slice().sort(() => Math.random() - .5).slice(0, 2);
-      nameEl.classList.add("static");
-      for (let f = 0; f < 6 && alive(); f++) { picks.forEach(c => { c.classList.add("glitch"); c.textContent = Math.random() < .3 ? c.dataset.c : rnd(CODE); }); await sleep(50); }
-      picks.forEach(c => { c.textContent = c.dataset.c; c.classList.remove("glitch"); });
-      nameEl.classList.remove("static");
-      await sleep(4200 + Math.random() * 2800);
+    for (let k = 0; ; k++) {
+      await sleep(k ? 2200 + Math.random() * 1600 : 1500);
+      if (!alive()) return;
+      if (paused) continue;
+      await staticBurst(alive);
     }
   }
 
@@ -626,8 +1126,12 @@
 
   async function play() {
     const my = ++run, alive = () => my === run;
-    reset(); measureWords();
-    await sleep(150); if (!alive()) return;
+    hero.classList.remove("go");
+    reset(); measureWords(); nameEl.classList.remove("static");
+    void hero.offsetWidth;                         // settle the hidden start state before revealing
+    pin(nameCells); nameCells.forEach(c => { if (c.dataset.c.trim()) c.textContent = alphaTo(c.dataset.c)[0]; });
+    hero.classList.add("go");
+    await sleep(250); if (!alive()) return;
     await decodeName(alive); if (!alive()) return;
     glitchLoop(alive);
     for (const sel of [".kicker", ".pill", ".tag"]) {
@@ -653,9 +1157,8 @@
       hero.classList.add("pointer"); });
     hero.addEventListener("pointerleave", () => hero.classList.remove("pointer"));
     addEventListener("resize", () => { if (widths.length) { const i = WORDS.indexOf(hw.textContent); measureWords(); if (i > 0) { hw.textContent = WORDS[i]; hw.style.width = widths[i] + "px"; } } });
-    // start after fonts are ready, and after the boot screen if it is showing
-    const bootMs = document.getElementById("boot").classList.contains("done") ? 0 : 1150;
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(play, bootMs));
+    // start after fonts are ready and the decryption screen has handed over
+    Promise.all([document.fonts ? document.fonts.ready : null, bootDone]).then(play);
   } else if (!embed) {
     // Reduced motion: same order, opacity only, final text from the start.
     document.getElementById("replay").style.display = "none"; pauseBtn.style.display = "none";
@@ -663,7 +1166,7 @@
     hero.classList.add("seq", "gentle"); nameEl.classList.add("st");
     const order = [hero.querySelector(".kicker"), nameEl, hero.querySelector(".pill"), hero.querySelector(".tag"),
       ...hero.querySelectorAll(".card"), document.getElementById("stats"), document.getElementById("liveRow"), document.getElementById("foot")];
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() =>
+    Promise.all([document.fonts ? document.fonts.ready : null, bootDone]).then(() =>
       order.forEach((el, i) => setTimeout(() => el.classList.add(el.classList.contains("card") ? "on" : "in"), 120 + i * 140)));
   }
 
@@ -691,13 +1194,13 @@
     $("gh-best").textContent = Math.max(...days.map(x => x.count));
     $("heat").innerHTML = days.slice(-30 * 7).map(c => `<i data-l="${c.level}" title="${c.date}: ${c.count}"></i>`).join("");
     ok("src-gh", true);
-  }).catch(() => { $("gh-total").textContent = "335"; ok("src-gh", false); });
+  }).catch(() => { $("gh-total").textContent = "373"; ok("src-gh", false); });
 
   // Recent pushes (repos sorted by push time)
   getJSON("https://api.github.com/users/AdityaOnam/repos?sort=pushed&per_page=5").then(rs => {
     $("feed").innerHTML = rs.map(r => `<li><i class="ti ti-git-commit" style="color:var(--g1)"></i><b>${esc(r.name)}</b>${r.language ? `<span class="lang">${esc(r.language)}</span>` : ""}<span class="t">${ago(r.pushed_at)}</span></li>`).join("");
     ok("src-rp", true);
-  }).catch(() => { $("feed").innerHTML = "<li>GitHub rate limit reached. Try again in a minute.</li>"; ok("src-rp", false); });
+  }).catch(() => { $("feed").innerHTML = '<li><a href="https://github.com/AdityaOnam?tab=repositories" style="color:inherit">See all repositories on GitHub</a></li>'; ok("src-rp", false); });
 
   // Ledgerlens: latest commit live; roadmap day comes from the daily sync (2 of 7 today)
   const llDay = 2, llDays = 7;
@@ -707,17 +1210,22 @@
     ok("src-ll", true);
   }).catch(() => { $("ll-commit").textContent = "github.com/AdityaOnam/ledgerlens"; ok("src-ll", false); });
 
-  // Codeforces: rating, peak, rank and rating-history sparkline
-  Promise.all([getJSON("https://codeforces.com/api/user.info?handles=adityaonam"), getJSON("https://codeforces.com/api/user.rating?handle=adityaonam")])
-    .then(([info, hist]) => {
-      const u = info.result[0], h = hist.result.map(x => x.newRating);
-      $("cf-rating").textContent = u.rating; $("cf-max").textContent = u.maxRating;
-      $("cf-rank").textContent = "PEAK RANK " + (u.maxRank || "").toUpperCase() + " · " + h.length + " CONTESTS";
-      if (h.length > 1) { const mn = Math.min(...h) - 30, mx = Math.max(...h) + 30;
-        const pts = h.map((v, i) => `${(i / (h.length - 1) * 300).toFixed(1)},${(46 - (v - mn) / (mx - mn) * 46).toFixed(1)}`).join(" ");
-        $("cf-spark").innerHTML = `<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g2)"/></linearGradient></defs><polyline points="${pts}" fill="none" stroke="url(#sg)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`; }
-      ok("src-cf", true);
-    }).catch(() => { $("cf-rating").textContent = "—"; $("cf-max").textContent = "1204"; ok("src-cf", false); });
+  /* =================== SECTIONS: reveal on scroll, DSA charts fill when seen, nav marks the current section =================== */
+  {
+    const secs = [...document.querySelectorAll("main .sec")];
+    const dsa = document.getElementById("dsa");
+    if (!calm && "IntersectionObserver" in window) {
+      secs.forEach(s => s.classList.add("rv")); dsa.classList.add("dsa-wait");
+      const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+        e.target.classList.add("in"); if (e.target === dsa) setTimeout(() => dsa.classList.remove("dsa-wait"), 250); io.unobserve(e.target); }),
+        { rootMargin: "0px 0px -10% 0px", threshold: .08 });
+      secs.forEach(s => io.observe(s));
+    }
+    const navLinks = [...document.querySelectorAll(".links a[href^='#']")];
+    const spy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+    secs.forEach(s => spy.observe(s));
+  }
 </script>
 </body>
 </html>

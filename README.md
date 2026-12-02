@@ -21,15 +21,21 @@ Then open <http://localhost:5520>. `compare.html` shows the dark and cream theme
 - **Hero geometry:** matches byungkwanlee.github.io. One screen tall under a 57px nav, content centred
   vertically (so it rises on shorter windows), name `min(92px, 6.6vw)`, 64px pill, 42px tagline,
   940px row of five 178×113 cards, stats in Lora 32px. Checked within 1px at 1903×900, 1503×700, 1280×650.
+- **Opening (byungkwanlee.github.io style):** the hero itself is the intro. Nothing shows until it starts;
+  then the name rolls letter by letter through the alphabet (A → B → … → its letter), tinted while rolling,
+  each letter pulsing as it locks. Pill, tagline, cards and stats follow. Afterwards the name takes a short
+  TV-static burst every few seconds (orange/cyan RGB-split slices, letters flickering as katakana).
+- **Terminal decryption screen (optional, `?boot=on`):** a key-exchange log (ML-KEM-768, HKDF), a ciphertext
+  block that resolves into name, role, base and status, then ACCESS GRANTED and a blur-fade into the hero.
 - **Behaviour:** opening sequence (name decodes, signal lights the cards, stats count up), pause/replay,
-  mono or colour tool logos, live GitHub and Codeforces data, a gentle fade for reduced motion.
+  mono or colour tool logos, live GitHub data, a gentle fade for reduced motion.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The site |
-| `themes.js` | Colour themes. The page uses `O1` (dark) and `O1L` (cream); the others are kept but hidden |
+| `themes.js` | Colour themes. The page uses `O1` (dark) and `O1L` (cream); the others are kept but unused (the comparison picker was removed) |
 | `compare.html` | Dark and cream side by side |
 | `archive/` | Earlier versions: `v1` (blue gradient), `v3` (studio layout), and the script that built the locked page |
 
@@ -38,14 +44,21 @@ Then open <http://localhost:5520>. `compare.html` shows the dark and cream theme
 | Option | Effect |
 |---|---|
 | `?t=O1` / `?t=O1L` | Open in dark / cream |
-| `?icons=color` | Show the background tool logos in their brand colours |
 | `?motion=on` | Play the full opening animation even when the OS asks for reduced motion |
+| `?boot=on` | Show the terminal decryption screen before the opening |
+
+## Sections
+
+Hero (opening) · Live (GitHub activity, now building, recent pushes, LeetCode) · Selected work (10 projects,
+Ledgerlens featured) · Experience & education · Skills & coursework · DSA (LeetCode only) · Recognition ·
+Contact · footer. Sections fade in on scroll and the nav marks the one you are in.
 
 ## Live data
 
 Fetched in the browser on every page load: the GitHub contribution calendar (via
 `github-contributions-api.jogruber.de`), recent pushes and the latest Ledgerlens commit (GitHub REST API,
-unauthenticated, 60 requests/hour per visitor), and Codeforces rating and history.
+unauthenticated, 60 requests/hour per visitor).
 
-Not live yet: **LeetCode** (blocks browser requests) and the Ledgerlens roadmap day. Both will come from a
-daily GitHub Action that writes a cached JSON file. Until then the page shows the last known values.
+**LeetCode** blocks browser requests, so its numbers (379 solved: 123 easy, 217 medium, 39 hard; topic counts;
+50 Days Badge 2026) are a snapshot taken on 2 December 2026. Update them in the `#dsa` section and the
+LeetCode card in `#live-sec` when they change. Codeforces has been removed: DSA is LeetCode only.
